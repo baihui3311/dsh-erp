@@ -15,7 +15,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--fde-color-bg);color:var(--fde-color-text);font-family:var(--fde-font);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
-.fde-root{min-height:100vh;display:flex;flex-direction:column}
+.fde-root:not(.m10w-app){display:flex;flex-direction:column}
 .fde-num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .mono{font-family:var(--fde-mono)}
 .muted{color:var(--fde-color-text-2)}.faint{color:var(--fde-color-text-3)}

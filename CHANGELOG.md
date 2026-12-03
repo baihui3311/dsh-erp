@@ -101,6 +101,24 @@
 - 侧栏面板行 Logo 缩放到 16px（与宿主导航图标一致），补上「M10 ERP」文字，对齐宿主导航行规格。
 
 [0.1.6]: https://github.com/baihui3311/dsh-erp/releases/tag/v0.1.6
+## [0.1.7] - 2026-12-03
+
+### 修复（Fixed）
+
+- 全局样式污染（P2，与 AI 模具管理 / AI 设备管理共存时触发）：`.fde-root` 全局规则收窄为
+  `.fde-root:not(.m10w-app){display:flex;flex-direction:column}`，不再命中 M10W 系应用以
+  `fde-root m10w-app m10w-personal` 为类名的横排布局根节点；同时移除 `min-height:100vh`——
+  桌面端原生标题栏使面板可用高度小于 100vh，外层壳被撑高约 40px 导致导航列底部用户卡溢出裁切。
+  ERP 自身根节点带内联 `height:100vh`，渲染不受影响。
+- 本条为上游源码修复，取代 2026-12-03 修复报告中对安装副本的三处临时补丁；插件升级不再回退。
+
+### 验证
+
+- 重建 `client.js`（新选择器在位、旧规则 0 残留、`node --check` 通过）；
+- 实机宿主注入 `fde-root m10w-app m10w-personal` 探针节点：`flex-direction:row`、`min-height:0`（规则不再命中）；
+- ERP 面板自身保持 `display:flex / column`，工作台 KPI 正常渲染。
+
+[0.1.7]: https://github.com/baihui3311/dsh-erp/releases/tag/v0.1.7
 
 
 

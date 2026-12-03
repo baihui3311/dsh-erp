@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-m10-erp",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Local-first inventory ERP (JXC) as a DeepSeek Harness panel: purchase/sales/stock/batch costing/finance/reports on a single-file SQLite database.",
   "keywords": [
     "dsh-plugin",
