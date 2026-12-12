@@ -21,7 +21,9 @@ export function setLang(l: 'zh-CN' | 'en-US') { lang = l; localStorage.setItem('
 export function currentLang() { return lang }
 export function onAuthExpired(fn: () => void) { onExpired = fn }
 
-const baseOf = () => ((globalThis as any).__DSH_API_BASE__ ?? '') + '/api/v1'
+// 插件 API 前缀是固定常量（server/index.js ROUTE_PREFIX_DEFAULT）。
+// 新版宿主的面板窗口可能拿不到 currentScript 推导基址，此处必须有兜底。
+const baseOf = () => ((globalThis as any).__DSH_API_BASE__ ?? '/api/m10-erp') + '/api/v1'
 
 async function send<T>(method: string, path: string, body?: unknown, retry = true): Promise<T> {
   const headers = new Headers()

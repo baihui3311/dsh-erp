@@ -65,11 +65,17 @@ const shell = `/*! dsh-plugin-m10-erp client v${pkg.version} - React from host r
     var s = document.currentScript
     if (s && s.src) {
       var base = s.src.replace(/client\\.js.*$/, '').replace(/\\/$/, '')
-      if (typeof globalThis.__DSH_API_BASE__ === 'undefined' || globalThis.__DSH_API_BASE__ === '') {
-        globalThis.__DSH_API_BASE__ = base
-      }
     }
-  } catch (e) { /* 非浏览器环境忽略 */ }
+    // 兜底：新版宿主窗口可能拿不到 currentScript（加载方式变化），
+    // API 前缀是本插件固定常量，直接兜底
+    if (typeof globalThis.__DSH_API_BASE__ === 'undefined' || globalThis.__DSH_API_BASE__ === '') {
+      globalThis.__DSH_API_BASE__ = base || '/api/m10-erp'
+    }
+  } catch (e) {
+    if (typeof globalThis.__DSH_API_BASE__ === 'undefined' || globalThis.__DSH_API_BASE__ === '') {
+      globalThis.__DSH_API_BASE__ = '/api/m10-erp'
+    }
+  }
   __ModuleLoader__.load({
     id: 'dsh-plugin-m10-erp',
     factory: function (hostRequire) {
