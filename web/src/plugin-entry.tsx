@@ -17,7 +17,7 @@ const locale = {
 function Root() {
   return React.createElement(
     'div',
-    { className: 'fde-root', style: { height: '100vh', overflow: 'auto' } },
+    { className: 'fde-root', style: { height: '100%', width: '100%', overflow: 'auto' } },
     React.createElement(SessionProvider, null, React.createElement(App))
   )
 }
@@ -55,7 +55,13 @@ export async function apply(ctx) {
 
   try {
     ctx?.slots?.inject?.('main', () => {
-      ctx.slots.register({ name: 'main', key: NS, locale: NS }, Root)
+      ctx.slots.register({ name: 'main', key: NS, locale: NS }, () =>
+        React.createElement(
+          'div',
+          { style: { height: '100%', width: '100%', display: 'flex' } },
+          React.createElement(Root)
+        )
+      )
       return () => {}
     })
   } catch (e) { console.error('dsh-erp: inject main failed', e) }
