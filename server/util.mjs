@@ -128,6 +128,38 @@ export function nextBillNo(db, prefix, period) {
   return `${prefix}-${period}-${String(next).padStart(4, '0')}`
 }
 
+/// 批次编码规则（Setting: batch.rule）。默认：4位年 + 2位月 + 2位日 + 4位流水号
+export function readBatchRule(db) {
+  try {
+    const row = db.prepare('SELECT Value FROM Setting WHERE Key=?').get('batch.rule')
+    const r = row ? JSON.parse(row.Value) : {}
+    return {
+      prefix: String(r.prefix ?? '').trim().slice(0, 10),
+      dateFormat: ['YYYYMMDD', 'YYYYMM', 'NONE'].includes(r.dateFormat) ? r.dateFormat : 'YYYYMMDD',
+      seqDigits: Math.min(8, Math.max(2, Number(r.seqDigits) || 4))
+    }
+  } catch { return { prefix: '', dateFormat: 'YYYYMMDD', seqDigits: 4 } }
+}
+
+export function batchSample(rule, dateStr = '2026-12-12') {
+  const datePart = rule.dateFormat === 'YYYYMMDD' ? dateStr.replace(/-/g, '')
+    : rule.dateFormat === 'YYYYMM' ? dateStr.slice(0, 7).replace('-', '') : ''
+  return rule.prefix + datePart + '1'.padStart(rule.seqDigits, '0')
+}
+
+/// 按规则生成下一批次号（流水号按日期段独立递增）
+export function nextBatchNo(db, dateStr) {
+  const rule = readBatchRule(db)
+  const datePart = rule.dateFormat === 'YYYYMMDD' ? dateStr.replace(/-/g, '')
+    : rule.dateFormat === 'YYYYMM' ? dateStr.slice(0, 7).replace('-', '') : ''
+  const period = datePart || 'ALL'
+  const row = db.prepare('SELECT LastNo FROM NumberSequence WHERE Prefix=? AND Period=?').get('BATCH', period)
+  const next = (row?.LastNo ?? 0) + 1
+  if (row) db.prepare('UPDATE NumberSequence SET LastNo=? WHERE Prefix=? AND Period=?').run(next, 'BATCH', period)
+  else db.prepare('INSERT INTO NumberSequence(Prefix,Period,LastNo) VALUES(?,?,?)').run('BATCH', period, next)
+  return rule.prefix + datePart + String(next).padStart(rule.seqDigits, '0')
+}
+
 export function writeAudit(db, userId, action, target, detail) {
   db.prepare('INSERT INTO AuditLog(UserId,Action,Target,Detail,TraceId,CreatedAt) VALUES(?,?,?,?,?,?)')
     .run(userId ?? null, action, target ?? null, detail ?? null, traceId(), nowIso())

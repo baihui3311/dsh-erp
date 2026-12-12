@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 type Tone = 'g' | 'b' | 'n' | 'a' | 'r'
 
@@ -114,11 +114,26 @@ export function DshPagination({ total, page, pages, onPage, labels }: {
 export function DshDialog({ open, title, subtitle, onClose, footer, children, wide, fill, x3 }: {
   open: boolean; title: string; subtitle?: string; onClose: () => void; footer?: React.ReactNode; children: React.ReactNode; wide?: boolean; fill?: boolean; x3?: boolean
 }) {
+  const [drag, setDrag] = useState({ x: 0, y: 0 })
+  const dragRef = useRef<{ sx: number; sy: number; ox: number; oy: number } | null>(null)
+  useEffect(() => { setDrag({ x: 0, y: 0 }) }, [open])
+  const onHeadMouseDown = (e: React.MouseEvent) => {
+    if ((e.target as HTMLElement).closest('button')) return
+    e.preventDefault()
+    const s = { sx: e.clientX, sy: e.clientY, ox: drag.x, oy: drag.y }
+    const move = (ev: MouseEvent) => setDrag({ x: s.ox + (ev.clientX - s.sx), y: s.oy + (ev.clientY - s.sy) })
+    const up = () => {
+      window.removeEventListener('mousemove', move)
+      window.removeEventListener('mouseup', up)
+    }
+    window.addEventListener('mousemove', move)
+    window.addEventListener('mouseup', up)
+  }
   if (!open) return null
   return (
     <div className="dsh-mask" onClick={onClose}>
-      <div className={`dsh-dialog ${wide ? 'w' : ''} ${fill ? 'fill' : ''} ${x3 ? 'x3' : ''}`} onClick={e => e.stopPropagation()}>
-        <div className="dsh-dh"><b>{title}</b>{subtitle ? <small>{subtitle}</small> : null}<button className="x" onClick={onClose}>✕</button></div>
+      <div className={`dsh-dialog ${wide ? 'w' : ''} ${fill ? 'fill' : ''} ${x3 ? 'x3' : ''}`} style={{ transform: `translate(${drag.x}px, ${drag.y}px)` }} onClick={e => e.stopPropagation()}>
+        <div className="dsh-dh" style={{ cursor: 'move', userSelect: 'none' }} onMouseDown={onHeadMouseDown}><b>{title}</b>{subtitle ? <small>{subtitle}</small> : null}<button className="x" onClick={onClose}>✕</button></div>
         <div className="dsh-dbody">{children}</div>
         {footer ? <div className="dsh-dfoot">{footer}</div> : null}
       </div>

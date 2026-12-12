@@ -253,3 +253,8 @@ body{background:var(--fde-color-bg);color:var(--fde-color-text);font-family:var(
 .ai-meta{font-size:12px;color:var(--fde-color-text-3);margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .ai-follow{position:sticky;bottom:0;background:var(--fde-color-surface);border:1px solid var(--fde-color-line);border-radius:12px;padding:10px 12px;display:flex;gap:10px;margin-top:14px}
 .ai-sql{background:var(--fde-color-ink);color:#dde6f5;border-radius:8px;padding:10px;font-size:12.5px;overflow:auto;max-height:200px;white-space:pre-wrap;margin:8px 0 0}
+
+/* 弹窗标题栏可拖动 */
+.dsh-dialog .dsh-dh{cursor:move}
+.dsh-dialog .dsh-dh button,
+.dsh-dialog .dsh-dh .x{cursor:pointer}

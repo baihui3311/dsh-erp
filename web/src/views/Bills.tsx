@@ -173,7 +173,8 @@ function BillCreate({ defaultType, prefill, editId, onClose, onCreated }: {
   defaultType?: number; prefill?: { type: number; sourceBillId: number; warehouseId: number; partnerId: number; remark?: string; lines: BillLine[] }; editId?: number
   onClose: () => void; onCreated: (id: number) => void
 }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
+  const zh = lang === 'zh-CN'
   const [form, setForm] = useState<{ type: number; billDate: string; warehouseId: number; toWarehouseId: number; partnerId: number; sourceBillId: number; handlerId: number; remark: string; lines: BillLine[] }>(prefill ? {
     type: prefill.type ?? defaultType ?? 1, billDate: todayISO(), warehouseId: prefill.warehouseId, toWarehouseId: 0,
     partnerId: prefill.partnerId, sourceBillId: prefill.sourceBillId, handlerId: 0, remark: prefill.remark ?? '',
@@ -230,6 +231,14 @@ function BillCreate({ defaultType, prefill, editId, onClose, onCreated }: {
     void http.get<OpenPo[]>(`/bills/open-pos${qs({ partnerId: form.partnerId })}`).then(setOpenPos).catch(() => {})
   }, [isPurchaseIn, form.partnerId])
 
+  // 出库类批次下拉的数据源：当前仓库的库存批次
+  const [stockBatches, setStockBatches] = useState<{ materialId: number; batchNo: string; qty: string }[]>([])
+  useEffect(() => {
+    if (!form.warehouseId) { setStockBatches([]); return }
+    void http.get<{ items: { materialId: number; batchNo: string; qty: string }[] }>(`/stock/batches?warehouseId=${form.warehouseId}&size=200`)
+      .then(x => setStockBatches(asList(x))).catch(() => setStockBatches([]))
+  }, [form.warehouseId])
+
   const partnerType = [1, 5, 9].includes(form.type) ? 1 : 2
   const partnerOptions = [{ value: '0', label: '—' }, ...partners.filter(p => p.type === 3 || p.type === partnerType).map(p => ({ value: String(p.id), label: p.name }))]
   const batchRequired = (mid: number) => materials.find(m => m.id === mid)?.isBatchManaged && (form.type === 1 || form.type === 6)
@@ -274,7 +283,6 @@ function BillCreate({ defaultType, prefill, editId, onClose, onCreated }: {
       if (!l.materialId) return `第 ${i + 1} 行未选择物料`
       if (!(Number(l.qty) > 0 || (isStocktake && Number(l.qty) === 0))) return `第 ${i + 1} 行数量必须大于 0`
       if (Number(l.price) < 0) return `第 ${i + 1} 行单价不能为负`
-      if (batchRequired(l.materialId) && !l.batchNo.trim()) return `第 ${i + 1} 行批次号必填`
     }
     return ''
   }
@@ -330,17 +338,29 @@ function BillCreate({ defaultType, prefill, editId, onClose, onCreated }: {
         <thead><tr><th>物料</th><th className="num">可用库存</th><th className="num">数量</th><th>批次号</th><th className="num">单价</th><th className="num">金额</th><th /></tr></thead>
         <tbody>
           {form.lines.map((l, i) => {
-            const batchReq = batchRequired(l.materialId)
+            const managed = !!materials.find(m => m.id === l.materialId)?.isBatchManaged
+            const outBatch = isOutbound && managed
+            const batchesOfLine = stockBatches.filter(b => b.materialId === l.materialId)
             return (
               <tr key={i}>
                 <td>
                   <DshSelect value={String(l.materialId)} onChange={v => setLine(i, { materialId: Number(v) })}
                     options={[{ value: '0', label: '—' }, ...materials.map(m => ({ value: String(m.id), label: `${m.code} ${m.name}` }))]} />
                 </td>
-                <td className="num" style={{ color: 'var(--fde-color-text-3)' }}>{isOutbound ? '…' : '—'}</td>
+                <td className="num" style={{ color: 'var(--fde-color-text-3)' }}>
+                  {isOutbound ? (batchesOfLine.reduce((s, b) => s + Number(b.qty || 0), 0) || '—') : '—'}
+                </td>
                 <td><DshInput value={l.qty} onChange={v => setLine(i, { qty: v })} /></td>
                 <td>
-                  <DshInput value={l.batchNo} placeholder={batchReq ? '必填' : ''} onChange={v => setLine(i, { batchNo: v })} />
+                  {outBatch ? (
+                    <DshSelect value={l.batchNo} onChange={v => setLine(i, { batchNo: v })}
+                      options={[{ value: '', label: zh ? '自动（FIFO）' : 'Auto (FIFO)' },
+                        ...batchesOfLine.map(b => ({ value: b.batchNo, label: `${b.batchNo}（余 ${b.qty}）` }))]} />
+                  ) : managed && (form.type === 1 || form.type === 6 || form.type === 4) ? (
+                    <DshInput value={l.batchNo} placeholder={zh ? '留空自动生成' : 'Auto'} onChange={v => setLine(i, { batchNo: v })} />
+                  ) : (
+                    <DshInput value="" disabled placeholder="—" />
+                  )}
                 </td>
                 <td><DshInput value={l.price} onChange={v => setLine(i, { price: v })} /></td>
                 <td className="num">{(Number(l.qty) * Number(l.price)).toFixed(2)}</td>

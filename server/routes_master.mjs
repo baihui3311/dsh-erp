@@ -1,7 +1,7 @@
 // 基础资料路由：6 档案 + 数据字典 + 物料分类 + 期初建账（CRUD / 审核 / 导入导出）
 import {
   fail, nowIso, todayInTz, dec2, dec4, num2, num4, parseCsv, toNum, truthy,
-  nextBillNo, writeAudit, round2, round4
+  nextBillNo, writeAudit, round2, round4, readBatchRule, batchSample
 } from './util.mjs'
 import { xlsxBuild } from './xlsx.mjs'
 
@@ -521,8 +521,11 @@ export function registerMasterRoutes(on, db, engine) {
   }
   const openingStateOf = () => db.prepare('SELECT * FROM OpeningState ORDER BY Id LIMIT 1').get()
 
-  on('GET', '/accounts', 'm06.view|fin.view', () => {
-    const rows = db.prepare('SELECT * FROM SettlementAccount ORDER BY IsDefault DESC, Code').all()
+  on('GET', '/accounts', 'm06.view|fin.view', ({ q }) => {
+    const active = q.get('active')
+    let rows = db.prepare('SELECT * FROM SettlementAccount ORDER BY IsDefault DESC, Code').all()
+    if (active === 'true') rows = rows.filter(r => r.IsActive)
+    else if (active === 'false') rows = rows.filter(r => !r.IsActive)
     return { status: 200, json: { items: rows.map(accountDto) } }
   })
 
@@ -885,6 +888,23 @@ export function registerMasterRoutes(on, db, engine) {
     db.prepare('UPDATE MaterialCategory SET IsActive=0 WHERE Id=?').run(row.Id)
     writeAudit(db, user.Id, 'category.delete', `分类:${row.Code}`, row.Name)
     return { status: 204, json: null }
+  })
+
+  // ---------------- 批次编码规则 ----------------
+  on('GET', '/batch-rule', 'f03.view', () => {
+    const rule = readBatchRule(db)
+    return { status: 200, json: { ...rule, sample: batchSample(rule) } }
+  })
+  on('PUT', '/batch-rule', 'f03.view', ({ body, user }) => {
+    const rule = {
+      prefix: String(body?.prefix ?? '').trim().slice(0, 10),
+      dateFormat: ['YYYYMMDD', 'YYYYMM', 'NONE'].includes(body?.dateFormat) ? body.dateFormat : 'YYYYMMDD',
+      seqDigits: Math.min(8, Math.max(2, Math.round(Number(body?.seqDigits) || 4)))
+    }
+    db.prepare('INSERT INTO Setting(Key,Value,UpdatedAt) VALUES(?,?,?) ON CONFLICT(Key) DO UPDATE SET Value=excluded.Value, UpdatedAt=excluded.UpdatedAt')
+      .run('batch.rule', JSON.stringify(rule), nowIso())
+    writeAudit(db, user.Id, 'batch.rule.save', '批次编码规则', `${rule.prefix}${rule.dateFormat === 'NONE' ? '' : rule.dateFormat}+${rule.seqDigits} 位流水`)
+    return { status: 200, json: { ok: true, ...rule, sample: batchSample(rule) } }
   })
 
   on('GET', '/dicts', 'm09.view', () => {

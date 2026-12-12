@@ -288,7 +288,7 @@ function MasterCrud({ cfg }: { cfg: KindConfig }) {
   const [editing, setEditing] = useState<{ values: Record<string, string>; row?: Row; id?: number } | null>(null)
   const [deleting, setDeleting] = useState<{ row: Row; id: number; step: boolean } | null>(null)
   const [error, setError] = useState('')
-  const [activeFilter, setActiveFilter] = useState('')
+  const [activeFilter, setActiveFilter] = useState('true')
   const [sel, setSel] = useState<Set<string>>(new Set())
   const pageSize = 15
 
@@ -296,15 +296,15 @@ function MasterCrud({ cfg }: { cfg: KindConfig }) {
     setLoading(true)
     try {
       if (cfg.paged) {
-        const d = await http.get<{ total: number; items: Row[] } | Row[]>(`${cfg.listPath}${qs({ keyword, page, size: pageSize, active: '' })}`)
+        const d = await http.get<{ total: number; items: Row[] } | Row[]>(`${cfg.listPath}${qs({ keyword, page, size: pageSize, active: cfg.activeFilter ? activeFilter : '' })}`)
         const list = asList(d)
         setRows(list); setTotal(Array.isArray(d) ? list.length : (d as { total: number }).total)
       } else {
-        const d = await http.get<Row[]>(`${cfg.listPath}${qs({ keyword })}`)
+        const d = await http.get<Row[]>(`${cfg.listPath}${qs({ keyword, active: cfg.activeFilter ? activeFilter : '' })}`)
         setRows(asList(d)); setTotal(asList(d).length)
       }
     } finally { setLoading(false) }
-  }, [cfg, keyword, page])
+  }, [cfg, keyword, page, activeFilter])
 
   useEffect(() => { void load() }, [load])
 
@@ -519,6 +519,7 @@ export function DictsView() {
   const [items, setItems] = useState<DictItem[]>([])
   const [editing, setEditing] = useState<{ id?: number; code: string; name: string; taxRate: string; sort: string; isEdit: boolean } | null>(null)
   const [loading, setLoading] = useState(true)
+  const [showOffDict, setShowOffDict] = useState(false)
   const isCat = active === CAT_TAB
 
   const loadDicts = useCallback(async () => {
@@ -532,8 +533,8 @@ export function DictsView() {
   const loadItems = useCallback(async () => {
     if (!active || isCat) return
     setLoading(true)
-    try { setItems(asList(await http.get<DictItem[]>(`/dicts/${active}/items`))) } finally { setLoading(false) }
-  }, [active, isCat])
+    try { setItems(asList(await http.get<DictItem[]>(`/dicts/${active}/items`)).filter(i => i.isActive || showOffDict)) } finally { setLoading(false) }
+  }, [active, isCat, showOffDict])
 
   useEffect(() => { void loadDicts() }, [loadDicts])
   useEffect(() => { void loadCats() }, [loadCats])
@@ -576,6 +577,9 @@ export function DictsView() {
             <button key={d.code} className={d.code === active ? 'on' : ''} onClick={() => setActive(d.code)}>{d.name} {d.itemCount}</button>
           ))}
         </div>
+        <label style={{ marginLeft: 10, fontSize: 13, color: 'var(--fde-color-text-2)', display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
+          <input type="checkbox" checked={showOffDict} onChange={e => setShowOffDict(e.target.checked)} /> {zh ? '显示已停用' : 'Show inactive'}
+        </label>
       </div>
       {error2 ? <DshBanner tone="r">{error2}</DshBanner> : null}
       <DshDataTable caption={isCat ? (zh ? '物料分类' : 'Categories') : active} loading={isCat ? false : loading} rowKey={r => String(r.id)} rows={isCat ? cats : items}
@@ -611,6 +615,66 @@ export function DictsView() {
           <DshField label={zh ? '排序' : 'Order'}><DshInput value={editing?.sort ?? '0'} onChange={v => setEditing(e => e ? { ...e, sort: v } : e)} /></DshField>
         </div>
       </DshDialog>
+    </DshPage>
+  )
+}
+
+export function BatchRuleView() {
+  const { t, lang } = useI18n()
+  const zh = lang === 'zh-CN'
+  const [prefix, setPrefix] = useState('')
+  const [dateFormat, setDateFormat] = useState('YYYYMMDD')
+  const [seqDigits, setSeqDigits] = useState('4')
+  const [sample, setSample] = useState('')
+  const [msg, setMsg] = useState('')
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const d = await http.get<{ prefix: string; dateFormat: string; seqDigits: number; sample: string }>('/batch-rule')
+        setPrefix(d.prefix ?? ''); setDateFormat(d.dateFormat ?? 'YYYYMMDD'); setSeqDigits(String(d.seqDigits ?? 4)); setSample(d.sample ?? '')
+      } catch { /* 保留默认 */ }
+    })()
+  }, [])
+
+  const digits = Math.max(2, Math.min(8, Number(seqDigits) || 4))
+  const preview = prefix + (dateFormat === 'YYYYMMDD' ? '20261212' : dateFormat === 'YYYYMM' ? '202612' : '') + '1'.padStart(digits, '0')
+
+  async function save() {
+    setMsg('')
+    try {
+      const r = await http.put<{ sample: string }>('/batch-rule', { prefix, dateFormat, seqDigits: digits })
+      setSample(r.sample ?? preview)
+      setMsg(zh ? '批次规则已保存。单据录入时批次号留空即按此规则自动生成。' : 'Batch rule saved.')
+    } catch (e) { setMsg(e instanceof ApiError ? e.message : '保存失败') }
+  }
+
+  return (
+    <DshPage title={zh ? '批次规则' : 'Batch Rule'} compact
+      actions={<DshButton variant="primary" onClick={() => void save()}>{t.common.save}</DshButton>}>
+      {msg ? <DshBanner tone="g">{msg}</DshBanner> : null}
+      <div className="ai-card" style={{ textAlign: 'left', maxWidth: 620 }}>
+        <DshField label={zh ? '前缀（可选）' : 'Prefix'}>
+          <DshInput value={prefix} placeholder={zh ? '如 BJ-' : 'e.g. BJ-'} onChange={v => setPrefix(v)} />
+        </DshField>
+        <DshField label={zh ? '日期格式' : 'Date Format'}>
+          <DshSelect value={dateFormat} onChange={v => setDateFormat(v)}
+            options={[
+              { value: 'YYYYMMDD', label: zh ? '年月日（4位年 + 2位月 + 2位日）' : 'YYYYMMDD' },
+              { value: 'YYYYMM', label: zh ? '年月（4位年 + 2位月）' : 'YYYYMM' },
+              { value: 'NONE', label: zh ? '不含日期' : 'No date' }
+            ]} />
+        </DshField>
+        <DshField label={zh ? '流水号位数（2-8）' : 'Sequence Digits (2-8)'}>
+          <DshInput value={seqDigits} onChange={v => setSeqDigits(v.replace(/\D/g, ''))} />
+        </DshField>
+        <div style={{ fontSize: 13, color: 'var(--fde-color-text-2)', marginTop: 8 }}>
+          {zh ? '示例：' : 'Sample: '}<span className="mono" style={{ fontSize: 15 }}>{preview}</span>
+        </div>
+        <div style={{ fontSize: 12.5, color: 'var(--fde-color-text-3)', marginTop: 8 }}>
+          {zh ? '单据录入时，批次管理物料的批次号留空即按此规则自动生成；流水号按日期段独立递增。' : 'Empty batch numbers are auto-generated on bill entry.'}
+        </div>
+      </div>
     </DshPage>
   )
 }

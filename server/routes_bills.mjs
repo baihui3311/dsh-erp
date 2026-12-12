@@ -1,7 +1,7 @@
 // 单据引擎：七类单据状态机、执行记账（移动加权 + 批次 FIFO）、冲回、库存查询、导入导出
 import {
   fail, nowIso, todayInTz, dec2, dec4, qty, num2, num4, round2, round4, toNum,
-  nextBillNo, writeAudit
+  nextBillNo, nextBatchNo, writeAudit
 } from './util.mjs'
 
 export const TYPE_PREFIX = { 1: 'PI', 2: 'SO', 3: 'DB', 4: 'PD', 5: 'PR', 6: 'SR', 9: 'PO' }
@@ -74,6 +74,17 @@ export function registerBillRoutes(on, db, engine) {
     }
     return { takes, cost }
   }
+  // 指定批次扣减（出库类单据在库存中选择批次时使用）
+  function takeFromBatch(wh, mat, batchNo, need, matName) {
+    const b = db.prepare('SELECT * FROM StockBatch WHERE WarehouseId=? AND MaterialId=? AND BatchNo=? AND Qty>0.0001').get(wh, mat, batchNo)
+    if (!b) throw fail(422, 'BATCH_NOT_FOUND', `库存中不存在批次 ${batchNo}（物料 ${matName ?? mat}）`, 'Batch not found in stock')
+    if (b.Qty + 0.0001 < need) {
+      throw fail(409, 'STOCK_INSUFFICIENT', `批次 ${batchNo} 库存不足（剩余 ${qty(b.Qty)}，需要 ${qty(need)}）`,
+        `Insufficient stock in batch ${batchNo}`)
+    }
+    const avg = b.Qty > 0 ? b.Amount / b.Qty : 0
+    return { takes: [{ id: b.Id, batchNo: b.BatchNo, qty: need, avg, amount: need * avg }], cost: need * avg }
+  }
   const fifoConsume = (wh, mat, take) => {
     for (const t of take.takes) {
       db.prepare('UPDATE StockBatch SET Qty=Qty-?, Amount=Amount-?, RowVersion=RowVersion+1 WHERE Id=?').run(t.qty, t.amount, t.id)
@@ -127,7 +138,8 @@ export function registerBillRoutes(on, db, engine) {
         throw fail(422, 'VALIDATION_FAILED', '入库类单据单价必须大于 0', 'Inbound unit price must be greater than 0')
       }
       if ((bill.Type === 1 || bill.Type === 6) && mat.IsBatchManaged && !(l.BatchNo ?? '').trim()) {
-        throw fail(422, 'VALIDATION_FAILED', `物料 ${mat.Name} 已启用批次管理，入库必须填写批次号`, `Material ${mat.Name} requires a batch number`)
+        l.BatchNo = nextBatchNo(db, bill.BillDate)
+        db.prepare('UPDATE BillLine SET BatchNo=? WHERE Id=?').run(l.BatchNo, l.Id)
       }
     }
     if (bill.Type === 2 && bill.PartnerId) partnerCreditOk(bill.PartnerId, bill.TotalAmount)
@@ -149,7 +161,8 @@ export function registerBillRoutes(on, db, engine) {
         db.prepare('UPDATE BillLine SET CostAmount=? WHERE Id=?').run(amount, l.Id)
       } else if (bill.Type === 2 || bill.Type === 5) {
         if (isBatchManaged(l.MaterialId)) {
-          const take = fifoTake(wh, l.MaterialId, l.Qty, matName(l.MaterialId))
+          const chosen = (l.BatchNo ?? '').trim()
+          const take = chosen ? takeFromBatch(wh, l.MaterialId, chosen, l.Qty, matName(l.MaterialId)) : fifoTake(wh, l.MaterialId, l.Qty, matName(l.MaterialId))
           fifoConsume(wh, l.MaterialId, take)
           moveBalance(wh, l.MaterialId, -l.Qty, -take.cost)
           for (const t of take.takes) ledgerRow(bill, wh, l.MaterialId, t.batchNo, -1, t.qty, t.amount, t.avg)
@@ -164,14 +177,15 @@ export function registerBillRoutes(on, db, engine) {
       } else if (bill.Type === 3) {
         const toWh = bill.ToWarehouseId
         if (isBatchManaged(l.MaterialId)) {
-          const take = fifoTake(wh, l.MaterialId, l.Qty, matName(l.MaterialId))
+          const chosen = (l.BatchNo ?? '').trim()
+          const take = chosen ? takeFromBatch(wh, l.MaterialId, chosen, l.Qty, matName(l.MaterialId)) : fifoTake(wh, l.MaterialId, l.Qty, matName(l.MaterialId))
           fifoConsume(wh, l.MaterialId, take)
           moveBalance(wh, l.MaterialId, -l.Qty, -take.cost)
           moveBalance(toWh, l.MaterialId, l.Qty, take.cost)
           for (const t of take.takes) {
-            batchAdd(toWh, l.MaterialId, l.BatchNo ?? t.batchNo, t.qty, t.amount)
+            batchAdd(toWh, l.MaterialId, chosen || t.batchNo, t.qty, t.amount)
             ledgerRow(bill, wh, l.MaterialId, t.batchNo, -1, t.qty, t.amount, t.avg)
-            ledgerRow(bill, toWh, l.MaterialId, l.BatchNo ?? t.batchNo, 1, t.qty, t.amount, t.avg)
+            ledgerRow(bill, toWh, l.MaterialId, chosen || t.batchNo, 1, t.qty, t.amount, t.avg)
           }
           db.prepare('UPDATE BillLine SET CostAmount=? WHERE Id=?').run(round2(take.cost), l.Id)
         } else {
@@ -392,9 +406,8 @@ export function registerBillRoutes(on, db, engine) {
       if (price < 0) throw fail(422, 'VALIDATION_FAILED', '单价不能为负', 'Price cannot be negative')
       let q = num4(Number(l?.qty ?? 0))
       if (type === 4 ? q < 0 : !(q > 0)) throw fail(422, 'VALIDATION_FAILED', '数量必须大于 0', 'Qty must be greater than 0')
-      if ((type === 1 || type === 6) && mat.IsBatchManaged && !batchNo) {
-        throw fail(422, 'VALIDATION_FAILED', `物料 ${mat.Name} 已启用批次管理，入库必须填写批次号`, `Material ${mat.Name} requires a batch number`)
-      }
+      if ((type === 1 || type === 6) && !mat.IsBatchManaged) batchNo = null
+      if ((type === 1 || type === 6) && mat.IsBatchManaged && !batchNo) batchNo = nextBatchNo(db, date)
       if (sourceBillId) {
         const poLine = db.prepare('SELECT * FROM BillLine WHERE BillId=? AND MaterialId=?').get(sourceBillId, materialId)
         if (!poLine) throw fail(422, 'VALIDATION_FAILED', `物料 ${mat.Name} 不在采购订单行中`, 'Material not in purchase order lines')
@@ -466,9 +479,8 @@ export function registerBillRoutes(on, db, engine) {
       if (price < 0) throw fail(422, 'VALIDATION_FAILED', '单价不能为负', 'Price cannot be negative')
       let q = num4(Number(l?.qty ?? 0))
       if (type === 4 ? q < 0 : !(q > 0)) throw fail(422, 'VALIDATION_FAILED', '数量必须大于 0', 'Qty must be greater than 0')
-      if ((type === 1 || type === 6) && mat.IsBatchManaged && !batchNo) {
-        throw fail(422, 'VALIDATION_FAILED', `物料 ${mat.Name} 已启用批次管理，入库必须填写批次号`, `Material ${mat.Name} requires a batch number`)
-      }
+      if ((type === 1 || type === 6) && !mat.IsBatchManaged) batchNo = null
+      if ((type === 1 || type === 6) && mat.IsBatchManaged && !batchNo) batchNo = nextBatchNo(db, date)
       if (sourceBillId) {
         const poLine = db.prepare('SELECT * FROM BillLine WHERE BillId=? AND MaterialId=?').get(sourceBillId, materialId)
         if (!poLine) throw fail(422, 'VALIDATION_FAILED', `物料 ${mat.Name} 不在采购订单行中`, 'Material not in purchase order lines')

@@ -6,7 +6,7 @@ import { Bills } from './views/Bills'
 import { FinanceBills } from './views/Finance'
 import { Stock } from './views/Stock'
 import { SettingsView, PeriodsView, AuditView } from './views/System'
-import { MasterPage, DictsView } from './views/Masters'
+import { MasterPage, DictsView, BatchRuleView } from './views/Masters'
 import { OpeningWizard } from './views/Opening'
 import { ReportsView } from './views/Reports'
 import { useSession } from './session'
@@ -46,6 +46,7 @@ function navItems(t: import('./i18n').Zh): NavItem[] {
     { group: t.nav.base, label: t.nav.accounts, path: '/master/accounts', key: 'accounts' },
     { group: t.nav.base, label: t.nav.uoms, path: '/master/uoms', key: 'uoms' },
     { group: t.nav.base, label: t.nav.dicts, path: '/master/dicts', key: 'dicts' },
+    { group: t.nav.base, label: t.nav.batchRule, path: '/master/batchrule', key: 'batchrule' },
     { group: t.nav.base, label: t.nav.handlers, path: '/master/handlers', key: 'handlers' },
     { group: t.nav.base, label: t.nav.opening, path: '/master/opening', key: 'opening' },
     { group: t.nav.biz, label: t.nav.bills, path: '/bills', key: 'bills' },
@@ -202,6 +203,7 @@ function AppRoutes() {
       <Route path="/master/accounts" element={<MasterPage kind="accounts" />} />
       <Route path="/master/uoms" element={<MasterPage kind="uoms" />} />
       <Route path="/master/dicts" element={<DictsView />} />
+      <Route path="/master/batchrule" element={<BatchRuleView />} />
       <Route path="/master/handlers" element={<MasterPage kind="handlers" />} />
       <Route path="/master/opening" element={<OpeningWizard />} />
       <Route path="/reports/:report" element={<ReportsView />} />
