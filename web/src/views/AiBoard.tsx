@@ -219,7 +219,7 @@ export function AiBoard() {
   async function exportExcel(x: Exchange) {
     setAiErr('')
     try {
-      const base = (globalThis as any).__DSH_API_BASE__ || ''
+      const base = (globalThis as any).__DSH_API_BASE__ || '/api/m10-erp'
       const tk = localStorage.getItem('jxc.token') ?? ''
       const res = await fetch(base + '/api/v1/ai/export', {
         method: 'POST',
