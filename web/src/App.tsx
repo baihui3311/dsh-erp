@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react'
-import { BrowserRouter, HashRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, HashRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { LockScreen } from './views/LockScreen'
-import { Workbench } from './views/Workbench'
 import { AiBoard } from './views/AiBoard'
 import { Bills } from './views/Bills'
 import { FinanceBills } from './views/Finance'
@@ -41,7 +40,6 @@ function loadOpenGroups(): Record<string, boolean> {
 function navItems(t: import('./i18n').Zh): NavItem[] {
   return [
     { group: null, label: t.nav.ai, path: '/ai', key: 'aib' },
-    { group: null, label: t.nav.workbench, path: '/', key: 'workbench' },
     { group: t.nav.base, label: t.nav.materials, path: '/master/materials', key: 'materials' },
     { group: t.nav.base, label: t.nav.partners, path: '/master/partners', key: 'partners' },
     { group: t.nav.base, label: t.nav.warehouses, path: '/master/warehouses', key: 'warehouses' },
@@ -98,15 +96,6 @@ function AiRailIcon() {
   )
 }
 
-/// 图标栏：工作台（主页）
-function HomeRailIcon() {
-  return (
-    <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M2.5 7.5 8 2.5l5.5 5" /><path d="M4.2 7v6.3h7.6V7" />
-    </svg>
-  )
-}
-
 const MENU_OPEN_KEY = 'jxc.menu.open'
 
 function Shell({ children }: { children: React.ReactNode }) {
@@ -116,7 +105,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   const items = navItems(t)
   const groups: (string | null)[] = []
   for (const it of items) if (!groups.includes(it.group)) groups.push(it.group)
-  const current = items.filter(x => x.path !== '/').find(x => isActive(location.pathname, location.search, x.path)) ?? items.find(x => x.path === '/') ?? items[0]
+  const current = items.filter(x => x.path !== '/').find(x => isActive(location.pathname, location.search, x.path)) ?? items[0]
   const grpKind: Record<string, GroupKind> = {
     [t.nav.base]: 'base', [t.nav.biz]: 'biz', [t.nav.reports]: 'reports', [t.nav.system]: 'system'
   }
@@ -141,7 +130,6 @@ function Shell({ children }: { children: React.ReactNode }) {
         <button type="button" className="rail-logo" title={menuOpen ? (lang === 'zh-CN' ? '收起菜单' : 'Collapse menu') : (lang === 'zh-CN' ? '展开菜单' : 'Expand menu')} onClick={toggleMenu}>M10</button>
         <Link to="/ai" className={'rail-item' + (current.key === 'aib' ? ' on' : '')} title={t.nav.ai}
           onClick={() => { try { window.dispatchEvent(new CustomEvent('m10.ai.reset')) } catch { /* 忽略 */ } }}><AiRailIcon /></Link>
-        <Link to="/" className={'rail-item' + (current.key === 'workbench' ? ' on' : '')} title={t.nav.workbench}><HomeRailIcon /></Link>
         <Link to="/master/materials" className={'rail-item' + (location.pathname.startsWith('/master') ? ' on' : '')} title={t.nav.base}><GrpIcon kind="base" /></Link>
         <Link to="/bills" className={'rail-item' + ((location.pathname.startsWith('/bills') || location.pathname.startsWith('/stock')) ? ' on' : '')} title={t.nav.biz}><GrpIcon kind="biz" /></Link>
         <Link to="/reports/dashboard" className={'rail-item' + (location.pathname.startsWith('/reports') ? ' on' : '')} title={t.nav.reports}><GrpIcon kind="reports" /></Link>
@@ -203,7 +191,7 @@ function routeTitle(pathname: string, t: Zh): string {
 function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<Workbench />} />
+      <Route path="/" element={<Navigate to="/ai" replace />} />
       <Route path="/ai" element={<AiBoard />} />
       <Route path="/bills" element={<Bills />} />
       <Route path="/bills/finance" element={<FinanceBills />} />

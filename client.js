@@ -1,4 +1,4 @@
-/*! dsh-plugin-m10-erp client v0.1.7 - React runtime provided by host */
+/*! dsh-plugin-m10-erp client v0.1.8 - React runtime provided by host */
 (function () {
   try {
     if (true) {
@@ -1183,6 +1183,34 @@ function logV6DeprecationWarnings(renderFuture, routerFuture) {
   if ((renderFuture == null ? void 0 : renderFuture.v7_startTransition) === void 0) ;
   if ((renderFuture == null ? void 0 : renderFuture.v7_relativeSplatPath) === void 0 && true) ;
 }
+function Navigate(_ref4) {
+  let {
+    to,
+    replace: replace2,
+    state,
+    relative
+  } = _ref4;
+  !useInRouterContext() ? invariant(false) : void 0;
+  let {
+    future,
+    static: isStatic
+  } = React__namespace.useContext(NavigationContext);
+  let {
+    matches
+  } = React__namespace.useContext(RouteContext);
+  let {
+    pathname: locationPathname
+  } = useLocation();
+  let navigate = useNavigate();
+  let path = resolveTo(to, getResolveToMatches(matches, future.v7_relativeSplatPath), locationPathname, relative === "path");
+  let jsonPath = JSON.stringify(path);
+  React__namespace.useEffect(() => navigate(JSON.parse(jsonPath), {
+    replace: replace2,
+    state,
+    relative
+  }), [navigate, jsonPath, relative, replace2, state]);
+  return null;
+}
 function Route(_props) {
   invariant(false);
 }
@@ -1854,23 +1882,6 @@ function SessionProvider({ children }) {
       setStatus("ready");
     })();
   }, []);
-  React.useEffect(() => {
-    if (status !== "ready") return;
-    const minutes = settings.autoLockMinutes;
-    if (!minutes) return;
-    let timer = window.setTimeout(() => setStatus("locked"), minutes * 6e4);
-    const reset = () => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => setStatus("locked"), minutes * 6e4);
-    };
-    window.addEventListener("mousemove", reset);
-    window.addEventListener("keydown", reset);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("mousemove", reset);
-      window.removeEventListener("keydown", reset);
-    };
-  }, [status, settings.autoLockMinutes]);
   const value = React.useMemo(() => ({
     status,
     settings,
@@ -6136,7 +6147,6 @@ function loadOpenGroups() {
 function navItems(t) {
   return [
     { group: null, label: t.nav.ai, path: "/ai", key: "aib" },
-    { group: null, label: t.nav.workbench, path: "/", key: "workbench" },
     { group: t.nav.base, label: t.nav.materials, path: "/master/materials", key: "materials" },
     { group: t.nav.base, label: t.nav.partners, path: "/master/partners", key: "partners" },
     { group: t.nav.base, label: t.nav.warehouses, path: "/master/warehouses", key: "warehouses" },
@@ -6189,12 +6199,6 @@ function AiRailIcon() {
     /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M11.5 9.5v5M9 12h5", strokeLinecap: "round" })
   ] });
 }
-function HomeRailIcon() {
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { width: "17", height: "17", viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true, children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M2.5 7.5 8 2.5l5.5 5" }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M4.2 7v6.3h7.6V7" })
-  ] });
-}
 const MENU_OPEN_KEY = "jxc.menu.open";
 function Shell({ children }) {
   const { lock, saveSettings, settings } = useSession();
@@ -6203,7 +6207,7 @@ function Shell({ children }) {
   const items = navItems(t);
   const groups = [];
   for (const it of items) if (!groups.includes(it.group)) groups.push(it.group);
-  const current = items.filter((x) => x.path !== "/").find((x) => isActive(location.pathname, location.search, x.path)) ?? items.find((x) => x.path === "/") ?? items[0];
+  const current = items.filter((x) => x.path !== "/").find((x) => isActive(location.pathname, location.search, x.path)) ?? items[0];
   const grpKind = {
     [t.nav.base]: "base",
     [t.nav.biz]: "biz",
@@ -6254,7 +6258,6 @@ function Shell({ children }) {
           children: /* @__PURE__ */ jsxRuntimeExports.jsx(AiRailIcon, {})
         }
       ),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/", className: "rail-item" + (current.key === "workbench" ? " on" : ""), title: t.nav.workbench, children: /* @__PURE__ */ jsxRuntimeExports.jsx(HomeRailIcon, {}) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/master/materials", className: "rail-item" + (location.pathname.startsWith("/master") ? " on" : ""), title: t.nav.base, children: /* @__PURE__ */ jsxRuntimeExports.jsx(GrpIcon, { kind: "base" }) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/bills", className: "rail-item" + (location.pathname.startsWith("/bills") || location.pathname.startsWith("/stock") ? " on" : ""), title: t.nav.biz, children: /* @__PURE__ */ jsxRuntimeExports.jsx(GrpIcon, { kind: "biz" }) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/reports/dashboard", className: "rail-item" + (location.pathname.startsWith("/reports") ? " on" : ""), title: t.nav.reports, children: /* @__PURE__ */ jsxRuntimeExports.jsx(GrpIcon, { kind: "reports" }) }),
@@ -6338,7 +6341,7 @@ function Shell({ children }) {
 }
 function AppRoutes() {
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(Routes, { children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/", element: /* @__PURE__ */ jsxRuntimeExports.jsx(Workbench, {}) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/", element: /* @__PURE__ */ jsxRuntimeExports.jsx(Navigate, { to: "/ai", replace: true }) }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/ai", element: /* @__PURE__ */ jsxRuntimeExports.jsx(AiBoard, {}) }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/bills", element: /* @__PURE__ */ jsxRuntimeExports.jsx(Bills, {}) }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/bills/finance", element: /* @__PURE__ */ jsxRuntimeExports.jsx(FinanceBills, {}) }),

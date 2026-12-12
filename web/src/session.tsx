@@ -59,16 +59,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     })()
   }, [])
 
-  useEffect(() => {
-    if (status !== 'ready') return
-    const minutes = settings.autoLockMinutes
-    if (!minutes) return
-    let timer = window.setTimeout(() => setStatus('locked'), minutes * 60_000)
-    const reset = () => { window.clearTimeout(timer); timer = window.setTimeout(() => setStatus('locked'), minutes * 60_000) }
-    window.addEventListener('mousemove', reset)
-    window.addEventListener('keydown', reset)
-    return () => { window.clearTimeout(timer); window.removeEventListener('mousemove', reset); window.removeEventListener('keydown', reset) }
-  }, [status, settings.autoLockMinutes])
+  // 自动锁屏已取消：仅保留顶栏「锁定」按钮的手动锁屏
 
   const value = useMemo<SessionState>(() => ({
     status,
