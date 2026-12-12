@@ -204,6 +204,17 @@
 - 删除流程实机：新建物料 → 勾选 → 两步确认 → 默认列表消失；弹窗拖动位移精确 (+150, +80)。
 
 [0.1.10]: https://github.com/baihui3311/dsh-erp/releases/tag/v0.1.10
+## [0.1.11] - 2026-12-12
+
+### 修复（Fixed）
+
+- 兼容升级后的 DSH 宿主：宿主改用自带 React 渲染插件槽位，插件内打包的 React 副本与之冲突，
+  触发 `ReactCurrentOwner` / `useState of null` 加载错误且面板空白。
+  React / react-dom 全部改走宿主 require（与宿主渲染器共用同一份 React）；
+  宿主不暴露的 react/jsx-runtime 以 createElement 垫片兜底（参照 AI 刀具管理插件方案）。
+- 升级后实测：左侧菜单 M10 ERP 恢复、面板完整渲染（图标栏 / AI 工作台 / 概览），加载零报错。
+
+[0.1.11]: https://github.com/baihui3311/dsh-erp/releases/tag/v0.1.11
 
 
 
