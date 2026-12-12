@@ -215,6 +215,21 @@
 - 升级后实测：左侧菜单 M10 ERP 恢复、面板完整渲染（图标栏 / AI 工作台 / 概览），加载零报错。
 
 [0.1.11]: https://github.com/baihui3311/dsh-erp/releases/tag/v0.1.11
+## [0.1.12] - 2026-12-12
+
+### 变更（Changed）
+
+- 版本号对齐收口：client.js 版本戳更新至 v0.1.12（此前的 DSH 宿主兼容修复
+  —React 全走宿主 require / 主槽位元素化 / API 基址兜底— 散落在
+  efcc9cd、fa1d515、0e4bb56、1c5eba5、51b6b02、47c620d 数个提交中，
+  本版统一升版收口并随包发布）。
+
+### 验证
+
+- `node scripts/check-version.mjs`：package.json = client.js = 0.1.12，CHANGELOG 含 0.1.12；
+- 升级后 DSH 宿主实机：菜单与 AI 工作台面板完整渲染，加载零报错。
+
+[0.1.12]: https://github.com/baihui3311/dsh-erp/releases/tag/v0.1.12
 
 
 
