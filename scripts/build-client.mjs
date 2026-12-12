@@ -32,6 +32,9 @@ await build({
     },
     minify: false,
     rollupOptions: {
+      // React 全家桶全部走宿主 require（新宿主用自己的 React 渲染插件槽位，
+      // 插件必须与宿主共用同一份 React，否则 hooks 报 useState of null）
+      external: ['react', 'react-dom', 'react/jsx-runtime', 'react/jsx-dev-runtime'],
       output: {
         exports: 'named'
       }
@@ -49,7 +52,7 @@ try {
   if (cssName) css = await readFile(path.join(webRoot, 'dist-plugin', cssName), 'utf8')
 } catch { /* 构建未产出样式 */ }
 
-const shell = `/*! dsh-plugin-m10-erp client v${pkg.version} - React bundled (host-independent) */
+const shell = `/*! dsh-plugin-m10-erp client v${pkg.version} - React from host require */
 (function () {
   try {
     if (__CSS_PROVIDED__) {
@@ -69,12 +72,44 @@ const shell = `/*! dsh-plugin-m10-erp client v${pkg.version} - React bundled (ho
   } catch (e) { /* 非浏览器环境忽略 */ }
   __ModuleLoader__.load({
     id: 'dsh-plugin-m10-erp',
-    factory: function (require) {
+    factory: function (hostRequire) {
       try { if (typeof globalThis.process === 'undefined') globalThis.process = { env: {} } } catch (e) {}
+      // jsx-runtime 垫片：新版宿主不向插件 require 暴露 react/jsx-runtime，
+      // 自动 JSX 产物（jsx/jsxs）用 createElement 兜底（React 本体走宿主 require）
+      var jsxShim = null
+      function getJsxRuntime() {
+        try { var m = hostRequire('react/jsx-runtime'); if (m) return m } catch (e) {}
+        try { var m2 = hostRequire('react/jsx-dev-runtime'); if (m2) return m2 } catch (e) {}
+        if (!jsxShim) {
+          var React = hostRequire('react')
+          if (!React) throw new Error('dsh-erp: 宿主未提供 react')
+          var toEl = function (type, props) {
+            var kids = props && props.children !== undefined ? props.children : undefined
+            var rest = {}
+            for (var k in (props || {})) { if (k !== 'children') rest[k] = props[k] }
+            return React.createElement(type, rest, kids)
+          }
+          jsxShim = {
+            Fragment: React.Fragment,
+            jsx: function (type, props) { return toEl(type, props) },
+            jsxs: function (type, props) { return toEl(type, props) }
+          }
+        }
+        return jsxShim
+      }
+      var localRequire = function (name) {
+        if (name === 'react/jsx-runtime' || name === 'react/jsx-dev-runtime') return getJsxRuntime()
+        if (name === 'react-dom/client') {
+          var rd = hostRequire('react-dom')
+          if (rd && rd.createRoot) return rd
+          return { createRoot: function (el) { return { render: function (n) { rd.render(n, el) } } } }
+        }
+        return hostRequire(name)
+      }
       var module = { exports: {} }
       ;(function (module, exports, require) {
 ${code}
-      })(module, module.exports, require)
+      })(module, module.exports, localRequire)
       return module.exports
     }
   })
