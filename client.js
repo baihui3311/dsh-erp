@@ -1,4 +1,4 @@
-/*! dsh-plugin-m10-erp client v0.1.9 - React runtime provided by host */
+/*! dsh-plugin-m10-erp client v0.1.10 - React runtime provided by host */
 (function () {
   try {
     if (true) {

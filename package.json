@@ -32,7 +32,8 @@
     "build": "node scripts/build-client.mjs",
     "selfcheck": "node launcher.mjs selfcheck",
     "serve": "node launcher.mjs serve",
-    "acceptance": "node scripts/acceptance.mjs"
+    "acceptance": "node scripts/acceptance.mjs",
+    "prepublishOnly": "node scripts/check-version.mjs"
   },
   "dsh": {
     "bundle": {
