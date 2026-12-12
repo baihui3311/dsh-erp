@@ -150,6 +150,10 @@
 
 - 引擎路由分发 `engine.handle` 改为 async，支持服务端异步调用（AI 能力前置）；
   自检与 121 项验收回归全过。
+- 兼容新版 DSH 宿主：client.js 自带打包 React 三件套，
+  不再依赖宿主 `require('react')` 供给（修复宿主升级后插件加载报
+  `TypeError: Cannot read properties of undefined (reading 'ReactCurrentOwner')`
+  且左侧菜单无 M10 ERP 的问题；参照 AI 刀具管理插件的同款方案）。
 - 发布流程修正：client.js 版本戳与 package.json 对齐（修复「先构建后升版」导致的戳滞后一版），
   并安装 `prepublishOnly` 版本一致性断言（package.json / client.js 戳 / CHANGELOG 三处一致才允许发布）。
 

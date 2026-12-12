@@ -1,4 +1,4 @@
-// 插件前端构建：Vite lib(CJS) + React external → 包 __ModuleLoader__.load 壳 → 仓库根 client.js
+// 插件前端构建：Vite lib(CJS) + React 打包进产物（不依赖宿主 require）→ 包 __ModuleLoader__.load 壳 → 仓库根 client.js
 import { readFile, writeFile, rm } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import path from 'node:path'
@@ -32,7 +32,6 @@ await build({
     },
     minify: false,
     rollupOptions: {
-      external: ['react', 'react-dom'],
       output: {
         exports: 'named'
       }
@@ -50,7 +49,7 @@ try {
   if (cssName) css = await readFile(path.join(webRoot, 'dist-plugin', cssName), 'utf8')
 } catch { /* 构建未产出样式 */ }
 
-const shell = `/*! dsh-plugin-m10-erp client v${pkg.version} - React runtime provided by host */
+const shell = `/*! dsh-plugin-m10-erp client v${pkg.version} - React bundled (host-independent) */
 (function () {
   try {
     if (__CSS_PROVIDED__) {
