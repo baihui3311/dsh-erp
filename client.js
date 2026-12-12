@@ -1,9 +1,9 @@
-/*! dsh-plugin-m10-erp client v0.1.6 - React runtime provided by host */
+/*! dsh-plugin-m10-erp client v0.1.7 - React runtime provided by host */
 (function () {
   try {
     if (true) {
       const st = document.createElement('style')
-      st.textContent = "/* DSH 1.0 令牌与应用样式（本地 Dsh* 组件层实现） */\n:root{\n  --fde-color-bg:#f2f3f5; --fde-color-surface:#ffffff; --fde-color-ink:#0f1115;\n  --fde-color-text:#171a1d; --fde-color-text-2:#5c6470; --fde-color-text-3:#8a919c;\n  --fde-color-border:#e4e7eb; --fde-color-line:rgba(126,134,142,.16);\n  --fde-color-primary:#2f6fed; --fde-color-primary-deep:#1d4fd7; --fde-color-primary-soft:#e8f0ff;\n  --fde-color-success:#0f9960; --fde-color-success-soft:#e6f5ee;\n  --fde-color-warning:#b25e09; --fde-color-warning-soft:#fdf1e3;\n  --fde-color-danger:#d64545; --fde-color-danger-soft:#fdeaea;\n  --fde-color-action:#17181c; --fde-color-control:#f2f3f5;\n  --fde-radius:16px; --fde-radius-sm:12px; --fde-radius-xs:8px;\n  --fde-font:-apple-system,BlinkMacSystemFont,\"SF Pro Text\",\"PingFang SC\",\"Segoe UI\",\"Microsoft YaHei\",sans-serif;\n  --fde-mono:\"SF Mono\",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;\n  --fde-shadow:0 8px 24px rgba(15,17,21,.14),0 1px 2px rgba(15,17,21,.08);\n}\n*{box-sizing:border-box;margin:0;padding:0}\nbody{background:var(--fde-color-bg);color:var(--fde-color-text);font-family:var(--fde-font);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}\n.fde-root:not(.m10w-app){display:flex;flex-direction:column}\n.fde-num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}\n.mono{font-family:var(--fde-mono)}\n.muted{color:var(--fde-color-text-2)}.faint{color:var(--fde-color-text-3)}\n.blue{color:var(--fde-color-primary)}.green{color:var(--fde-color-success)}.red{color:var(--fde-color-danger)}.amber{color:var(--fde-color-warning)}\n\n/* 布局 */\n.shell{display:flex;min-height:100vh}\n.side{width:192px;flex:none;background:var(--fde-color-surface);border-right:1px solid var(--fde-color-line);padding:14px 10px;display:flex;flex-direction:column;gap:2px}\n.side .brand{display:flex;align-items:center;gap:8px;padding:4px 8px 14px}\n.side .brand .mark{width:26px;height:26px;border-radius:6px;background:var(--fde-color-ink);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}\n.side .brand b{font-size:13.5px;display:block;line-height:1.2}\n.side .brand small{font-size:11.5px;color:var(--fde-color-text-3);font-weight:400}\n.side .grp{display:flex;align-items:center;gap:7px;width:100%;background:none;border:0;cursor:pointer;font:inherit;font-size:15px;font-weight:600;color:var(--fde-color-text);letter-spacing:.02em;padding:10px 8px 6px;text-align:left;border-radius:var(--fde-radius-xs)}\n.side .grp .ic{flex:none;width:16px;height:16px;display:grid;place-items:center;color:var(--fde-color-text-2)}\n.side .grp:hover{background:rgba(126,134,142,.08)}\n.side .grp .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.side .grp .cnt{font-size:11.5px;letter-spacing:0;color:var(--fde-color-text-3);background:rgba(126,134,142,.16);border-radius:999px;padding:1px 6px;font-variant-numeric:tabular-nums}\n.side .grp .chev{flex:none;opacity:.5;transition:transform .16s ease}\n.side .navgrp{display:flex;flex-direction:column;gap:2px}\n.side .navgrp.on .grp .chev{transform:rotate(90deg)}\n.side .navgrp a{padding-left:31px}\n.side .grp.hit::before{content:'';flex:none;width:5px;height:5px;border-radius:50%;background:var(--fde-color-primary)}\n.side-foot{padding:8px 6px;font-size:11px;color:var(--fde-color-text-3);font-variant-numeric:tabular-nums}\n.side a{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--fde-color-text);text-decoration:none;padding:8px 10px;border-radius:var(--fde-radius-xs);position:relative;min-height:38px;white-space:nowrap}\n.side a:hover{background:rgba(126,134,142,.1)}\n.side a.on{background:var(--fde-color-primary-soft);color:var(--fde-color-primary-deep);font-weight:600;box-shadow:inset 3px 0 0 var(--fde-color-primary)}\n.main{flex:1;min-width:0;display:flex;flex-direction:column}\n.topbar{height:52px;background:var(--fde-color-surface);border-bottom:1px solid var(--fde-color-line);display:flex;align-items:center;padding:0 20px;gap:10px;position:sticky;top:0;z-index:40}\n.topbar h1{font-size:16px;font-weight:600}\n.topbar .crumb{font-size:13px;color:var(--fde-color-text-3)}\n.topbar .tools{margin-left:auto;display:flex;gap:8px;align-items:center}\n.content{padding:16px 20px;flex:1}\n\n/* 按钮 32px / 12px 圆角 */\n.dsh-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 16px;border-radius:var(--fde-radius-xs);font-size:14px;border:1px solid var(--fde-color-line);background:var(--fde-color-surface);color:var(--fde-color-text);cursor:pointer}\n.dsh-btn:hover{background:var(--fde-color-control)}\n.dsh-btn.pri{background:var(--fde-color-action);border-color:var(--fde-color-action);color:#fff;font-weight:600}\n.dsh-btn.pri:hover{background:#2c2e34}\n.dsh-btn.dg{color:var(--fde-color-danger);border-color:var(--fde-color-danger)}\n.dsh-btn.tx{border:0;background:none;color:var(--fde-color-primary)}\n.dsh-btn.sm{height:26px;padding:0 10px;font-size:13px}\n.dsh-btn:disabled{opacity:.5;cursor:not-allowed}\n\n/* 控件 */\n.dsh-input,.dsh-select{height:32px;padding:0 10px;border:1px solid #c9ced6;border-radius:var(--fde-radius-xs);background:var(--fde-color-surface);color:var(--fde-color-text);font-size:14px;font-family:var(--fde-font)}\n.dsh-input:focus,.dsh-select:focus{outline:2px solid var(--fde-color-primary-soft);border-color:var(--fde-color-primary)}\n.dsh-fld{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}\n.dsh-fld>label{font-size:13px;color:var(--fde-color-text-2)}\n.dsh-fld .req::after{content:\" *\";color:var(--fde-color-danger)}\n.dsh-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px}\n.dsh-grid.g2{grid-template-columns:repeat(2,1fr)}\n\n/* 卡片 / 分区 */\n.dsh-card{background:var(--fde-color-surface);border:1px solid var(--fde-color-line);border-radius:var(--fde-radius-sm)}\n.dsh-card-h{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--fde-color-line)}\n.dsh-card-h h3{font-size:15px;font-weight:600}\n.dsh-card-h .x{margin-left:auto;display:flex;gap:8px;align-items:center}\n.dsh-card-b{padding:12px 16px}\n.dsh-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}\n.dsh-kpi{background:var(--fde-color-surface);border:1px solid var(--fde-color-line);border-radius:var(--fde-radius-sm);padding:14px 16px}\n.dsh-kpi b{display:block;font-size:23px;font-weight:600;letter-spacing:-.01em}\n.dsh-kpi span{font-size:13px;color:var(--fde-color-text-3)}\n\n/* 筛选/工具栏 */\n.dsh-filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}\n.dsh-filters label{font-size:14px;color:var(--fde-color-text-2)}\n\n/* 表格 13px · 无斑马纹 · 发丝行线 */\n.dsh-tbl{width:100%;border-collapse:collapse;font-size:14px;background:var(--fde-color-surface)}\n.dsh-tbl th{background:#f9fafb;text-align:left;font-weight:500;color:var(--fde-color-text-2);padding:8px 12px;border-bottom:1px solid var(--fde-color-border);white-space:nowrap}\n.dsh-tbl td{padding:8px 12px;border-bottom:1px solid var(--fde-color-line);white-space:nowrap}\n.dsh-tbl tbody tr:last-child td{border-bottom:0}\n.dsh-tbl tbody tr.click{cursor:pointer}\n.dsh-tbl tbody tr.click:hover{background:#fafbfc}\n.dsh-tbl .num{text-align:right;font-variant-numeric:tabular-nums}\n.dsh-tbl .grp td{background:#f9fafb;font-weight:600;color:var(--fde-color-primary-deep)}\n.dsh-tbl tfoot td{background:#f9fafb;font-weight:600;border-top:1px solid var(--fde-color-border)}\n.dsh-tbl tr.row-sel{background:var(--fde-color-primary-soft)}\n.dsh-tbl tr.row-sel:hover{background:var(--fde-color-primary-soft)}\n.dsh-tbl .dsh-chk{width:14px;height:14px;accent-color:var(--fde-color-primary);cursor:pointer}\n.dsh-tbl th.chk,.dsh-tbl td.chk{width:34px;text-align:center}\n.dsh-tbl-wrap{overflow-x:auto;border:1px solid var(--fde-color-line);border-radius:var(--fde-radius-xs)}\n.dsh-empty,.dsh-loading{padding:28px;text-align:center;color:var(--fde-color-text-3);font-size:14px}\n.dsh-pg{display:flex;gap:12px;align-items:center;padding:10px 2px;font-size:13px;color:var(--fde-color-text-3)}\n.dsh-pg b{color:var(--fde-color-primary-deep)}\n.dsh-pg .lnk{color:var(--fde-color-primary);cursor:pointer;user-select:none}\n.dsh-pg .lnk.off{color:var(--fde-color-text-3);cursor:default}\n\n/* 状态胶囊（唯一胶囊） */\n.dsh-tag{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}\n.dsh-tag i{width:6px;height:6px;border-radius:999px}\n.dsh-tag.g{background:#eef0f3;color:var(--fde-color-text-2)}.dsh-tag.g i{background:var(--fde-color-text-2)}\n.dsh-tag.b{background:var(--fde-color-primary-soft);color:var(--fde-color-primary-deep)}.dsh-tag.b i{background:var(--fde-color-primary)}\n.dsh-tag.n{background:var(--fde-color-success-soft);color:var(--fde-color-success)}.dsh-tag.n i{background:var(--fde-color-success)}\n.dsh-tag.a{background:var(--fde-color-warning-soft);color:var(--fde-color-warning)}.dsh-tag.a i{background:var(--fde-color-warning)}\n.dsh-tag.r{background:var(--fde-color-danger-soft);color:var(--fde-color-danger)}.dsh-tag.r i{background:var(--fde-color-danger)}\n\n/* 分段 */\n.dsh-seg{display:inline-flex;gap:2px;background:var(--fde-color-control);border-radius:var(--fde-radius-xs);padding:2px}\n.dsh-seg button{border:0;background:none;font-size:14px;color:var(--fde-color-text-2);padding:4px 14px;border-radius:6px;cursor:pointer;font-family:var(--fde-font)}\n.dsh-seg button.on{background:#fff;color:var(--fde-color-primary-deep);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}\n\n/* 弹层（不 portal，须在 .fde-root 子树） */\n.dsh-mask{position:fixed;inset:0;background:rgba(15,17,21,.32);z-index:80;display:flex;align-items:center;justify-content:center}\n.dsh-mask.right{justify-content:flex-end;align-items:stretch}\n.dsh-dialog{background:var(--fde-color-surface);border-radius:var(--fde-radius-sm);box-shadow:var(--fde-shadow);width:520px;max-width:92vw;max-height:86vh;display:flex;flex-direction:column;overflow:hidden}\n.dsh-dialog.fill{width:calc(100vw - 252px);max-width:none;height:calc(100vh - 132px);margin-left:60px}\n.dsh-dialog.fill .dsh-dbody{flex:1;overflow:auto}\n.dsh-dialog.w{width:720px}\n.dsh-dh{padding:12px 16px;border-bottom:1px solid var(--fde-color-line);display:flex;align-items:center;gap:8px}\n.dsh-dh b{font-size:15px}\n.dsh-dh small{color:var(--fde-color-text-3);font-size:13px}\n.dsh-dh .x{margin-left:auto;cursor:pointer;color:var(--fde-color-text-3);border:0;background:none;font-size:15px}\n.dsh-dbody{padding:16px;overflow:auto;flex:1}\n.dsh-dfoot{padding:12px 16px;border-top:1px solid var(--fde-color-line);display:flex;gap:8px;justify-content:flex-end}\n.dsh-drawer{width:720px;max-width:92vw;background:var(--fde-color-surface);display:flex;flex-direction:column;box-shadow:var(--fde-shadow)}\n\n/* 横幅 */\n.dsh-banner{border-radius:var(--fde-radius-xs);padding:10px 14px;font-size:14px;margin-bottom:12px;line-height:1.6}\n.dsh-banner.w{background:var(--fde-color-warning-soft);color:var(--fde-color-warning)}\n.dsh-banner.b{background:var(--fde-color-primary-soft);color:var(--fde-color-primary-deep)}\n.dsh-banner.r{background:var(--fde-color-danger-soft);color:var(--fde-color-danger)}\n.dsh-banner .code{opacity:.7;font-size:12px;font-family:var(--fde-mono);margin-left:6px}\n\n/* 图表占位/条形 */\n.dsh-chart{display:flex;align-items:flex-end;gap:8px;height:120px;border:1px solid var(--fde-color-line);border-radius:var(--fde-radius-xs);padding:10px 14px}\n.dsh-chart i{flex:1;background:var(--fde-color-primary);opacity:.72;border-radius:3px 3px 0 0}\n\n/* 打印纸张（独立于令牌：黑白框线） */\n.print-sheet{position:fixed;inset:0;background:#fff;z-index:200;overflow:auto;padding:24px}\n.print-copy{border:1px solid #999;margin:0 auto 24px;max-width:720px;padding:16px 20px;font-family:Georgia,\"SimSun\",serif;color:#111;page-break-after:always}\n.print-copy .lbl{font-size:11px;color:#555;border-left:3px solid #555;padding-left:8px;margin-bottom:6px}\n.print-copy h2{text-align:center;font-size:16px;letter-spacing:.2em}\n.print-copy .m{display:flex;justify-content:space-between;font-size:11px;margin:6px 0}\n.print-copy table{width:100%;border-collapse:collapse;font-size:11px;margin:8px 0}\n.print-copy th,.print-copy td{border:1px solid #999;padding:3px 6px;text-align:center}\n.print-copy .sg{display:flex;justify-content:flex-end;gap:18px;font-size:11px;margin-top:10px}\n.print-copy .pc-head{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:8px}\n.print-copy .pc-head b{font-size:17px;letter-spacing:.14em}\n.print-copy .copy-tag{font-size:11px;border:1px solid #111;padding:1px 8px;letter-spacing:.2em}\n.print-copy .pc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 16px;font-size:12px;margin:8px 0}\n.print-copy .pc-grid .lab{color:#555}\n.print-copy .pc-grid .val{font-weight:600}\n.print-copy .pc-sign{display:flex;justify-content:space-between;font-size:12px;margin-top:16px}\n.dsh-f{font-size:13px;color:var(--fde-color-text-2)}\n\n\n/* ---- 打印：body class 切换模式（比 :has 兼容性更好） ---- */\n/* 三联套打：body.printing-sheet → 只打印 .print-sheet 纸 */\n@media print{\n  body.printing-sheet *{visibility:hidden}\n  body.printing-sheet .print-sheet,\n  body.printing-sheet .print-sheet *{visibility:visible}\n  body.printing-sheet .print-sheet{position:absolute;left:0;top:0;width:100%;height:auto;overflow:visible;z-index:9999}\n  body.printing-sheet .print-copy{page-break-after:always}\n}\n/* 普通列表打印：body.printing-list → 隐藏壳层，只打印内容区 */\n@media print{\n  body.printing-list .side,\n  body.printing-list .topbar,\n  body.printing-list .dsh-filters,\n  body.printing-list .dsh-pg,\n  body.printing-list .no-print,\n  body.printing-list .dsh-dialog,\n  body.printing-list .dsh-mask,\n  body.printing-list .dsh-drawer,\n  body.printing-list .dsh-kpis{display:none!important}\n  body.printing-list{background:#fff}\n  body.printing-list .shell{display:block}\n  body.printing-list .content{padding:0}\n  body.printing-list .dsh-tbl th,\n  body.printing-list .dsh-tbl td{border:1px solid #999}\n  body.printing-list .content h2{font-size:16px}\n}\n\n/* 锁屏 */\n.lock{position:fixed;inset:0;z-index:300;background:linear-gradient(180deg,#0f1115,#1b1e24);color:#fff;display:grid;place-items:center;text-align:center}\n.lock .clock{font-size:56px;font-weight:600;letter-spacing:.02em}\n.lock .tz{font-size:13px;color:#9aa2ae;margin-top:6px}\n.lock .row{display:flex;gap:10px;justify-content:center;margin-top:24px}\n.lock input{height:36px;width:220px;padding:0 12px;border-radius:var(--fde-radius-xs);border:1px solid #3a3f46;background:#17191d;color:#fff;font-size:14px}\n.lock input:focus{outline:none;border-color:var(--fde-color-primary)}\n.lock .err{color:var(--fde-color-danger);font-size:12px;margin-top:10px;min-height:16px}\n\n/* toast */\n.toast{background:var(--fde-color-ink);color:#fff;font-size:13px;padding:10px 16px;border-radius:var(--fde-radius-xs);box-shadow:var(--fde-shadow);max-width:420px}\n"
+      st.textContent = "/* DSH 1.0 令牌与应用样式（本地 Dsh* 组件层实现） */\n:root{\n  --fde-color-bg:#f2f3f5; --fde-color-surface:#ffffff; --fde-color-ink:#0f1115;\n  --fde-color-text:#171a1d; --fde-color-text-2:#5c6470; --fde-color-text-3:#8a919c;\n  --fde-color-border:#e4e7eb; --fde-color-line:rgba(126,134,142,.16);\n  --fde-color-primary:#2f6fed; --fde-color-primary-deep:#1d4fd7; --fde-color-primary-soft:#e8f0ff;\n  --fde-color-success:#0f9960; --fde-color-success-soft:#e6f5ee;\n  --fde-color-warning:#b25e09; --fde-color-warning-soft:#fdf1e3;\n  --fde-color-danger:#d64545; --fde-color-danger-soft:#fdeaea;\n  --fde-color-action:#17181c; --fde-color-control:#f2f3f5;\n  --fde-radius:16px; --fde-radius-sm:12px; --fde-radius-xs:8px;\n  --fde-font:-apple-system,BlinkMacSystemFont,\"SF Pro Text\",\"PingFang SC\",\"Segoe UI\",\"Microsoft YaHei\",sans-serif;\n  --fde-mono:\"SF Mono\",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;\n  --fde-shadow:0 8px 24px rgba(15,17,21,.14),0 1px 2px rgba(15,17,21,.08);\n}\n*{box-sizing:border-box;margin:0;padding:0}\nbody{background:var(--fde-color-bg);color:var(--fde-color-text);font-family:var(--fde-font);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}\n.fde-root:not(.m10w-app){display:flex;flex-direction:column}\n.fde-num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}\n.mono{font-family:var(--fde-mono)}\n.muted{color:var(--fde-color-text-2)}.faint{color:var(--fde-color-text-3)}\n.blue{color:var(--fde-color-primary)}.green{color:var(--fde-color-success)}.red{color:var(--fde-color-danger)}.amber{color:var(--fde-color-warning)}\n\n/* 布局 */\n.shell{display:flex;min-height:100vh}\n.side{width:192px;flex:none;background:var(--fde-color-surface);border-right:1px solid var(--fde-color-line);padding:14px 10px;display:flex;flex-direction:column;gap:2px}\n.side .brand{display:flex;align-items:center;gap:8px;padding:4px 8px 14px}\n.side .brand .mark{width:26px;height:26px;border-radius:6px;background:var(--fde-color-ink);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}\n.side .brand b{font-size:13.5px;display:block;line-height:1.2}\n.side .brand small{font-size:11.5px;color:var(--fde-color-text-3);font-weight:400}\n.side .grp{display:flex;align-items:center;gap:7px;width:100%;background:none;border:0;cursor:pointer;font:inherit;font-size:15px;font-weight:600;color:var(--fde-color-text);letter-spacing:.02em;padding:10px 8px 6px;text-align:left;border-radius:var(--fde-radius-xs)}\n.side .grp .ic{flex:none;width:16px;height:16px;display:grid;place-items:center;color:var(--fde-color-text-2)}\n.side .grp:hover{background:rgba(126,134,142,.08)}\n.side .grp .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.side .grp .cnt{font-size:11.5px;letter-spacing:0;color:var(--fde-color-text-3);background:rgba(126,134,142,.16);border-radius:999px;padding:1px 6px;font-variant-numeric:tabular-nums}\n.side .grp .chev{flex:none;opacity:.5;transition:transform .16s ease}\n.side .navgrp{display:flex;flex-direction:column;gap:2px}\n.side .navgrp.on .grp .chev{transform:rotate(90deg)}\n.side .navgrp a{padding-left:31px}\n.side .grp.hit::before{content:'';flex:none;width:5px;height:5px;border-radius:50%;background:var(--fde-color-primary)}\n.side-foot{padding:8px 6px;font-size:11px;color:var(--fde-color-text-3);font-variant-numeric:tabular-nums}\n.side a{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--fde-color-text);text-decoration:none;padding:8px 10px;border-radius:var(--fde-radius-xs);position:relative;min-height:38px;white-space:nowrap}\n.side a:hover{background:rgba(126,134,142,.1)}\n.side a.on{background:var(--fde-color-primary-soft);color:var(--fde-color-primary-deep);font-weight:600;box-shadow:inset 3px 0 0 var(--fde-color-primary)}\n.main{flex:1;min-width:0;display:flex;flex-direction:column}\n.topbar{height:52px;background:var(--fde-color-surface);border-bottom:1px solid var(--fde-color-line);display:flex;align-items:center;padding:0 20px;gap:10px;position:sticky;top:0;z-index:40}\n.topbar h1{font-size:16px;font-weight:600}\n.topbar .crumb{font-size:13px;color:var(--fde-color-text-3)}\n.topbar .tools{margin-left:auto;display:flex;gap:8px;align-items:center}\n.content{padding:16px 20px;flex:1}\n\n/* 按钮 32px / 12px 圆角 */\n.dsh-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 16px;border-radius:var(--fde-radius-xs);font-size:14px;border:1px solid var(--fde-color-line);background:var(--fde-color-surface);color:var(--fde-color-text);cursor:pointer}\n.dsh-btn:hover{background:var(--fde-color-control)}\n.dsh-btn.pri{background:var(--fde-color-action);border-color:var(--fde-color-action);color:#fff;font-weight:600}\n.dsh-btn.pri:hover{background:#2c2e34}\n.dsh-btn.dg{color:var(--fde-color-danger);border-color:var(--fde-color-danger)}\n.dsh-btn.tx{border:0;background:none;color:var(--fde-color-primary)}\n.dsh-btn.sm{height:26px;padding:0 10px;font-size:13px}\n.dsh-btn:disabled{opacity:.5;cursor:not-allowed}\n\n/* 控件 */\n.dsh-input,.dsh-select{height:32px;padding:0 10px;border:1px solid #c9ced6;border-radius:var(--fde-radius-xs);background:var(--fde-color-surface);color:var(--fde-color-text);font-size:14px;font-family:var(--fde-font)}\n.dsh-input:focus,.dsh-select:focus{outline:2px solid var(--fde-color-primary-soft);border-color:var(--fde-color-primary)}\n.dsh-fld{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}\n.dsh-fld>label{font-size:13px;color:var(--fde-color-text-2)}\n.dsh-fld .req::after{content:\" *\";color:var(--fde-color-danger)}\n.dsh-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px}\n.dsh-grid.g2{grid-template-columns:repeat(2,1fr)}\n\n/* 卡片 / 分区 */\n.dsh-card{background:var(--fde-color-surface);border:1px solid var(--fde-color-line);border-radius:var(--fde-radius-sm)}\n.dsh-card-h{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--fde-color-line)}\n.dsh-card-h h3{font-size:15px;font-weight:600}\n.dsh-card-h .x{margin-left:auto;display:flex;gap:8px;align-items:center}\n.dsh-card-b{padding:12px 16px}\n.dsh-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}\n.dsh-kpi{background:var(--fde-color-surface);border:1px solid var(--fde-color-line);border-radius:var(--fde-radius-sm);padding:14px 16px}\n.dsh-kpi b{display:block;font-size:23px;font-weight:600;letter-spacing:-.01em}\n.dsh-kpi span{font-size:13px;color:var(--fde-color-text-3)}\n\n/* 筛选/工具栏 */\n.dsh-filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}\n.dsh-filters label{font-size:14px;color:var(--fde-color-text-2)}\n\n/* 表格 13px · 无斑马纹 · 发丝行线 */\n.dsh-tbl{width:100%;border-collapse:collapse;font-size:14px;background:var(--fde-color-surface)}\n.dsh-tbl th{background:#f9fafb;text-align:left;font-weight:500;color:var(--fde-color-text-2);padding:8px 12px;border-bottom:1px solid var(--fde-color-border);white-space:nowrap}\n.dsh-tbl td{padding:8px 12px;border-bottom:1px solid var(--fde-color-line);white-space:nowrap}\n.dsh-tbl tbody tr:last-child td{border-bottom:0}\n.dsh-tbl tbody tr.click{cursor:pointer}\n.dsh-tbl tbody tr.click:hover{background:#fafbfc}\n.dsh-tbl .num{text-align:right;font-variant-numeric:tabular-nums}\n.dsh-tbl .grp td{background:#f9fafb;font-weight:600;color:var(--fde-color-primary-deep)}\n.dsh-tbl tfoot td{background:#f9fafb;font-weight:600;border-top:1px solid var(--fde-color-border)}\n.dsh-tbl tr.row-sel{background:var(--fde-color-primary-soft)}\n.dsh-tbl tr.row-sel:hover{background:var(--fde-color-primary-soft)}\n.dsh-tbl .dsh-chk{width:14px;height:14px;accent-color:var(--fde-color-primary);cursor:pointer}\n.dsh-tbl th.chk,.dsh-tbl td.chk{width:34px;text-align:center}\n.dsh-tbl-wrap{overflow-x:auto;border:1px solid var(--fde-color-line);border-radius:var(--fde-radius-xs)}\n.dsh-empty,.dsh-loading{padding:28px;text-align:center;color:var(--fde-color-text-3);font-size:14px}\n.dsh-pg{display:flex;gap:12px;align-items:center;padding:10px 2px;font-size:13px;color:var(--fde-color-text-3)}\n.dsh-pg b{color:var(--fde-color-primary-deep)}\n.dsh-pg .lnk{color:var(--fde-color-primary);cursor:pointer;user-select:none}\n.dsh-pg .lnk.off{color:var(--fde-color-text-3);cursor:default}\n\n/* 状态胶囊（唯一胶囊） */\n.dsh-tag{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}\n.dsh-tag i{width:6px;height:6px;border-radius:999px}\n.dsh-tag.g{background:#eef0f3;color:var(--fde-color-text-2)}.dsh-tag.g i{background:var(--fde-color-text-2)}\n.dsh-tag.b{background:var(--fde-color-primary-soft);color:var(--fde-color-primary-deep)}.dsh-tag.b i{background:var(--fde-color-primary)}\n.dsh-tag.n{background:var(--fde-color-success-soft);color:var(--fde-color-success)}.dsh-tag.n i{background:var(--fde-color-success)}\n.dsh-tag.a{background:var(--fde-color-warning-soft);color:var(--fde-color-warning)}.dsh-tag.a i{background:var(--fde-color-warning)}\n.dsh-tag.r{background:var(--fde-color-danger-soft);color:var(--fde-color-danger)}.dsh-tag.r i{background:var(--fde-color-danger)}\n\n/* 分段 */\n.dsh-seg{display:inline-flex;gap:2px;background:var(--fde-color-control);border-radius:var(--fde-radius-xs);padding:2px}\n.dsh-seg button{border:0;background:none;font-size:14px;color:var(--fde-color-text-2);padding:4px 14px;border-radius:6px;cursor:pointer;font-family:var(--fde-font)}\n.dsh-seg button.on{background:#fff;color:var(--fde-color-primary-deep);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}\n\n/* 弹层（不 portal，须在 .fde-root 子树） */\n.dsh-mask{position:fixed;inset:0;background:rgba(15,17,21,.32);z-index:80;display:flex;align-items:center;justify-content:center}\n.dsh-mask.right{justify-content:flex-end;align-items:stretch}\n.dsh-dialog{background:var(--fde-color-surface);border-radius:var(--fde-radius-sm);box-shadow:var(--fde-shadow);width:520px;max-width:92vw;max-height:86vh;display:flex;flex-direction:column;overflow:hidden}\n.dsh-dialog.x3{width:min(1040px,92vw);height:min(960px,86vh)}\n.dsh-dialog.x3 .dsh-dbody{flex:1;overflow:auto}\n.dsh-dialog.fill{width:calc(100vw - 252px);max-width:none;height:calc(100vh - 132px);margin-left:60px}\n.dsh-dialog.fill .dsh-dbody{flex:1;overflow:auto}\n.dsh-dialog.w{width:720px}\n.dsh-dh{padding:12px 16px;border-bottom:1px solid var(--fde-color-line);display:flex;align-items:center;gap:8px}\n.dsh-dh b{font-size:15px}\n.dsh-dh small{color:var(--fde-color-text-3);font-size:13px}\n.dsh-dh .x{margin-left:auto;cursor:pointer;color:var(--fde-color-text-3);border:0;background:none;font-size:15px}\n.dsh-dbody{padding:16px;overflow:auto;flex:1}\n.dsh-dfoot{padding:12px 16px;border-top:1px solid var(--fde-color-line);display:flex;gap:8px;justify-content:flex-end}\n.dsh-drawer{width:720px;max-width:92vw;background:var(--fde-color-surface);display:flex;flex-direction:column;box-shadow:var(--fde-shadow)}\n\n/* 横幅 */\n.dsh-banner{border-radius:var(--fde-radius-xs);padding:10px 14px;font-size:14px;margin-bottom:12px;line-height:1.6}\n.dsh-banner.w{background:var(--fde-color-warning-soft);color:var(--fde-color-warning)}\n.dsh-banner.b{background:var(--fde-color-primary-soft);color:var(--fde-color-primary-deep)}\n.dsh-banner.r{background:var(--fde-color-danger-soft);color:var(--fde-color-danger)}\n.dsh-banner .code{opacity:.7;font-size:12px;font-family:var(--fde-mono);margin-left:6px}\n\n/* 图表占位/条形 */\n.dsh-chart{display:flex;align-items:flex-end;gap:8px;height:120px;border:1px solid var(--fde-color-line);border-radius:var(--fde-radius-xs);padding:10px 14px}\n.dsh-chart i{flex:1;background:var(--fde-color-primary);opacity:.72;border-radius:3px 3px 0 0}\n\n/* 打印纸张（独立于令牌：黑白框线） */\n.print-sheet{position:fixed;inset:0;background:#fff;z-index:200;overflow:auto;padding:24px}\n.print-copy{border:1px solid #999;margin:0 auto 24px;max-width:720px;padding:16px 20px;font-family:Georgia,\"SimSun\",serif;color:#111;page-break-after:always}\n.print-copy .lbl{font-size:11px;color:#555;border-left:3px solid #555;padding-left:8px;margin-bottom:6px}\n.print-copy h2{text-align:center;font-size:16px;letter-spacing:.2em}\n.print-copy .m{display:flex;justify-content:space-between;font-size:11px;margin:6px 0}\n.print-copy table{width:100%;border-collapse:collapse;font-size:11px;margin:8px 0}\n.print-copy th,.print-copy td{border:1px solid #999;padding:3px 6px;text-align:center}\n.print-copy .sg{display:flex;justify-content:flex-end;gap:18px;font-size:11px;margin-top:10px}\n.print-copy .pc-head{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:8px}\n.print-copy .pc-head b{font-size:17px;letter-spacing:.14em}\n.print-copy .copy-tag{font-size:11px;border:1px solid #111;padding:1px 8px;letter-spacing:.2em}\n.print-copy .pc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 16px;font-size:12px;margin:8px 0}\n.print-copy .pc-grid .lab{color:#555}\n.print-copy .pc-grid .val{font-weight:600}\n.print-copy .pc-sign{display:flex;justify-content:space-between;font-size:12px;margin-top:16px}\n.dsh-f{font-size:13px;color:var(--fde-color-text-2)}\n\n\n/* ---- 打印：body class 切换模式（比 :has 兼容性更好） ---- */\n/* 三联套打：body.printing-sheet → 只打印 .print-sheet 纸 */\n@media print{\n  body.printing-sheet *{visibility:hidden}\n  body.printing-sheet .print-sheet,\n  body.printing-sheet .print-sheet *{visibility:visible}\n  body.printing-sheet .print-sheet{position:absolute;left:0;top:0;width:100%;height:auto;overflow:visible;z-index:9999}\n  body.printing-sheet .print-copy{page-break-after:always}\n}\n/* 普通列表打印：body.printing-list → 隐藏壳层，只打印内容区 */\n@media print{\n  body.printing-list .side,\n  body.printing-list .topbar,\n  body.printing-list .dsh-filters,\n  body.printing-list .dsh-pg,\n  body.printing-list .no-print,\n  body.printing-list .dsh-dialog,\n  body.printing-list .dsh-mask,\n  body.printing-list .dsh-drawer,\n  body.printing-list .dsh-kpis{display:none!important}\n  body.printing-list{background:#fff}\n  body.printing-list .shell{display:block}\n  body.printing-list .content{padding:0}\n  body.printing-list .dsh-tbl th,\n  body.printing-list .dsh-tbl td{border:1px solid #999}\n  body.printing-list .content h2{font-size:16px}\n}\n\n/* 锁屏 */\n.lock{position:fixed;inset:0;z-index:300;background:linear-gradient(180deg,#0f1115,#1b1e24);color:#fff;display:grid;place-items:center;text-align:center}\n.lock .clock{font-size:56px;font-weight:600;letter-spacing:.02em}\n.lock .tz{font-size:13px;color:#9aa2ae;margin-top:6px}\n.lock .row{display:flex;gap:10px;justify-content:center;margin-top:24px}\n.lock input{height:36px;width:220px;padding:0 12px;border-radius:var(--fde-radius-xs);border:1px solid #3a3f46;background:#17191d;color:#fff;font-size:14px}\n.lock input:focus{outline:none;border-color:var(--fde-color-primary)}\n.lock .err{color:var(--fde-color-danger);font-size:12px;margin-top:10px;min-height:16px}\n\n/* toast */\n.toast{background:var(--fde-color-ink);color:#fff;font-size:13px;padding:10px 16px;border-radius:var(--fde-radius-xs);box-shadow:var(--fde-shadow);max-width:420px}\n\n/* 图标栏（仿 M10 AI 刀具管理）：默认隐藏菜单，LOGO 切换 */\n.rail{width:54px;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0;background:var(--fde-color-surface);border-right:1px solid var(--fde-color-line)}\n.rail-logo{width:30px;height:30px;border-radius:8px;background:var(--fde-color-ink);color:#fff;border:0;cursor:pointer;font-size:11px;font-weight:700;display:grid;place-items:center;letter-spacing:.02em;margin-bottom:6px}\n.rail-item{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--fde-color-text-2);text-decoration:none}\n.rail-item:hover{background:rgba(126,134,142,.12);color:var(--fde-color-text)}\n.rail-item.on{background:var(--fde-color-ink);color:#fff}\n\n/* AI 工作台板 */\n.ai-card{background:var(--fde-color-surface);border:1px solid var(--fde-color-line);border-radius:var(--fde-radius);padding:26px;margin-bottom:16px;text-align:center}\n.ai-greet{font-size:26px;font-weight:700;margin:4px 0 4px}\n.ai-sub{color:var(--fde-color-text-3);font-size:13px;margin:0 0 18px}\n.ai-box{max-width:680px;margin:0 auto;text-align:left;position:relative}\n.ai-input{width:100%;box-sizing:border-box;height:64px;border:1px solid var(--fde-color-line);border-radius:12px;padding:14px;font-size:14px;font-family:inherit;outline:none;background:var(--fde-color-surface);color:var(--fde-color-text)}\n.ai-input:focus{border-color:var(--fde-color-primary)}\n.ai-matches{position:absolute;top:100%;left:0;right:0;margin-top:8px;border:1px solid var(--fde-color-line);border-radius:10px;overflow:hidden;background:var(--fde-color-surface);box-shadow:var(--fde-shadow);z-index:5}\n.ai-match{display:flex;justify-content:space-between;gap:10px;width:100%;padding:9px 12px;border:0;background:none;cursor:pointer;font-size:13.5px;color:var(--fde-color-text);text-align:left}\n.ai-match:hover{background:var(--fde-color-primary-soft)}\n.ai-match small{color:var(--fde-color-text-3)}\n.ai-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}\n.ai-chip{border:1px solid var(--fde-color-line);background:var(--fde-color-surface);border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;color:var(--fde-color-text)}\n.ai-chip:hover{border-color:var(--fde-color-primary);color:var(--fde-color-primary)}\n.ai-overview{border:1px solid var(--fde-color-line);border-radius:var(--fde-radius);background:var(--fde-color-surface);padding:6px 10px}\n\n/* 历史对话下拉（右上角，浮层不挤压布局） */\n.ai-hist{position:absolute;top:calc(100% + 8px);right:0;width:360px;max-height:360px;overflow:auto;background:var(--fde-color-surface);border:1px solid var(--fde-color-line);border-radius:12px;box-shadow:var(--fde-shadow);z-index:8;text-align:left}\n.ai-hist-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--fde-color-line);font-size:12.5px;font-weight:600;color:var(--fde-color-text-2)}\n.ai-hist-clear{border:0;background:none;cursor:pointer;font-size:12px;color:var(--fde-color-primary)}\n.ai-hist-empty{padding:18px 14px;font-size:13px;color:var(--fde-color-text-3);text-align:center}\n.ai-hist-item{display:flex;flex-direction:column;gap:2px;width:100%;padding:10px 14px;border:0;border-bottom:1px solid var(--fde-color-line);background:none;cursor:pointer;text-align:left}\n.ai-hist-item:last-child{border-bottom:0}\n.ai-hist-item:hover{background:var(--fde-color-primary-soft)}\n.ai-hist-q{font-size:13.5px;color:var(--fde-color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.ai-hist-item small{font-size:12px;color:var(--fde-color-text-3)}\n\n/* 历史对话弹窗列表 */\n.ai-hist-list{max-height:340px;overflow:auto;border:1px solid var(--fde-color-line);border-radius:10px}\n\n/* AI 对话任务界面（参考 DSH 会话页） */\n.ai-thread{display:flex;flex-direction:column;gap:14px}\n.ai-u{display:flex;justify-content:flex-end}\n.ai-u .bubble{max-width:70%;background:var(--fde-color-primary-soft);border:1px solid rgba(47,111,237,.25);border-radius:12px;padding:10px 14px;font-size:14px;white-space:pre-wrap}\n.ai-a{display:flex;gap:10px;align-items:flex-start}\n.ai-a .mark{flex:none;width:30px;height:30px;border-radius:8px;background:var(--fde-color-ink);color:#fff;display:grid;place-items:center;font-size:10px;font-weight:700}\n.ai-a .card{flex:1;min-width:0;background:var(--fde-color-surface);border:1px solid var(--fde-color-line);border-radius:12px;padding:12px 14px}\n.ai-stage{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--fde-color-text-2);padding:3px 0}\n.ai-meta{font-size:12px;color:var(--fde-color-text-3);margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}\n.ai-follow{position:sticky;bottom:0;background:var(--fde-color-surface);border:1px solid var(--fde-color-line);border-radius:12px;padding:10px 12px;display:flex;gap:10px;margin-top:14px}\n.ai-sql{background:var(--fde-color-ink);color:#dde6f5;border-radius:8px;padding:10px;font-size:12.5px;overflow:auto;max-height:200px;white-space:pre-wrap;margin:8px 0 0}\n"
       document.head.appendChild(st)
     }
   } catch (e) { /* 样式注入失败不影响逻辑 */ }
@@ -1677,7 +1677,7 @@ function asList(x) {
   return [];
 }
 const zh = {
-  nav: { workbench: "工作台", base: "基础资料", materials: "物料", partners: "往来单位", warehouses: "仓库", accounts: "账户档案", uoms: "计量单位", dicts: "数据字典", handlers: "经手人", opening: "期初建账", biz: "业务", bills: "单据", po: "采购订单", pi: "采购入库", pr: "采购退货", so: "销售出库", sr: "销售退货", transfer: "库存调拨", stocktake: "库存盘点", finance: "财务单据", stock: "库存", reports: "报表", system: "系统", settings: "设置", periods: "期间管理", audit: "审计日志" },
+  nav: { ai: "AI 工作台", workbench: "工作台", base: "基础资料", materials: "物料", partners: "往来单位", warehouses: "仓库", accounts: "账户档案", uoms: "计量单位", dicts: "数据字典", handlers: "经手人", opening: "期初建账", biz: "业务", bills: "单据", po: "采购订单", pi: "采购入库", pr: "采购退货", so: "销售出库", sr: "销售退货", transfer: "库存调拨", stocktake: "库存盘点", finance: "财务单据", stock: "库存", reports: "报表", system: "系统", settings: "设置", periods: "期间管理", audit: "审计日志" },
   common: { query: "查询", refresh: "刷新", create: "新建", edit: "编辑", del: "删除", save: "保存", cancel: "取消", close: "关闭", confirm: "确认", loading: "正在加载…", total: "共", page: "第", of: "页", prev: "上一页", next: "下一页", actions: "操作", export: "导出 Excel", print: "打印", lock: "锁定", settings: "设置", none: "—", status: "状态", all: "全部", enabled: "启用", disabled: "停用" },
   workbench: { title: "工作台", sub: "今日概览与待办", totalBills: "单据总数", pendingApprove: "待审核", pendingExec: "待执行", stocked: "库存品种", recent: "最近单据", moves: "最新库存流水", emptyBills: "还没有单据，先建一张采购入库单", emptyMoves: "暂无流水，执行一张单据后生成", newInbound: "新建采购入库" },
   bill: { title: "业务单据", type: "类型", state: "状态", keyword: "搜索单号", partner: "往来单位", warehouse: "仓库", amount: "金额", lines: "行数", billNoDate: "单号 / 日期", billDate: "单据日期", states: { d0: "草稿", d1: "已提交", d2: "已审核", d3: "已执行", d4: "已关闭", d8: "已冲销", d9: "已作废" }, types: { t1: "采购入库", t2: "销售出库", t3: "库存调拨", t4: "库存盘点", t5: "采购退货", t6: "销售退货", t9: "采购订单" }, newBill: "新建单据", submit: "提交", withdraw: "撤回", approve: "审核", unapprove: "反审核", reject: "驳回", execute: "执行", reverse: "反审核冲回", confirmReverse: "确认冲回", closeDoc: "关闭", reopen: "重开", voidDoc: "作废", confirmVoid: "确认作废", print3: "打印三联", executedAt: "执行时间", source: "源采购订单", handler: "经手人", remark: "备注", reverseBanner: "冲回将生成反向库存流水并还原结存成本，再次点击「确认冲回」执行。", voidBanner: "作废后单据不可恢复，也不能继续流转，再次点击「确认作废」执行。", created: "已创建" },
@@ -1691,7 +1691,7 @@ const zh = {
   err: { STOCK_INSUFFICIENT: "Stock balance is insufficient — outbound is not allowed", PERIOD_CLOSED: "The accounting period of this bill is closed", CREDIT_EXCEEDED: "Credit limit exceeded", COST_LOCKED: "A later outbound has already transferred the cost", DOWNSTREAM_SETTLED: "Downstream documents have been settled", STATE_CONFLICT: "The state transition is not allowed", VALIDATION_FAILED: "Validation failed", AUTH_FAILED: "Invalid passcode", ENTITY_IN_USE: "Record is referenced by other data", NOT_FOUND: "Record not found", PERM_DENIED: "Permission denied", NOT_SUPPORTED: "Operation is not supported", CONCURRENCY_CONFLICT: "The record was changed — refresh and try again" }
 };
 const en = {
-  nav: { workbench: "Dashboard", base: "Base Data", materials: "Materials", partners: "Partners", warehouses: "Warehouses", accounts: "Accounts", uoms: "Units", dicts: "Dictionaries", handlers: "Handlers", opening: "Opening Balances", biz: "Business", bills: "Bills", po: "Purchase Orders", pi: "Purchase Inbound", pr: "Purchase Returns", so: "Sales Outbound", sr: "Sales Returns", transfer: "Transfers", stocktake: "Stock Takes", finance: "Finance Bills", stock: "Stock", reports: "Reports", system: "System", settings: "Settings", periods: "Periods", audit: "Audit Log" },
+  nav: { ai: "AI Workbench", workbench: "Dashboard", base: "Base Data", materials: "Materials", partners: "Partners", warehouses: "Warehouses", accounts: "Accounts", uoms: "Units", dicts: "Dictionaries", handlers: "Handlers", opening: "Opening Balances", biz: "Business", bills: "Bills", po: "Purchase Orders", pi: "Purchase Inbound", pr: "Purchase Returns", so: "Sales Outbound", sr: "Sales Returns", transfer: "Transfers", stocktake: "Stock Takes", finance: "Finance Bills", stock: "Stock", reports: "Reports", system: "System", settings: "Settings", periods: "Periods", audit: "Audit Log" },
   common: { query: "Query", refresh: "Refresh", create: "New", edit: "Edit", del: "Delete", save: "Save", cancel: "Cancel", close: "Close", confirm: "Confirm", loading: "Loading…", total: "Total", page: "Page", of: "of", prev: "Prev", next: "Next", actions: "Actions", export: "Export Excel", print: "Print", lock: "Lock", settings: "Settings", none: "—", status: "Status", all: "All", enabled: "Active", disabled: "Inactive" },
   workbench: { title: "Dashboard", sub: "Today at a glance", totalBills: "Total Bills", pendingApprove: "Pending Approval", pendingExec: "Pending Execution", stocked: "Stocked Items", recent: "Recent Bills", moves: "Latest Stock Moves", emptyBills: "No bills yet — start with a purchase inbound", emptyMoves: "No moves yet — execute a bill to generate", newInbound: "New Purchase Inbound" },
   bill: { title: "Bills", type: "Type", state: "Status", keyword: "Search bill no.", partner: "Partner", warehouse: "Warehouse", amount: "Amount", lines: "Lines", billNoDate: "Bill No. / Date", billDate: "Bill Date", states: { d0: "Draft", d1: "Submitted", d2: "Approved", d3: "Executed", d4: "Closed", d8: "Reversed", d9: "Voided" }, types: { t1: "Purchase Inbound", t2: "Sales Outbound", t3: "Transfer", t4: "Stock Take", t5: "Purchase Return", t6: "Sales Return", t9: "Purchase Order" }, newBill: "New Bill", submit: "Submit", withdraw: "Withdraw", approve: "Approve", unapprove: "Un-approve", reject: "Reject", execute: "Execute", reverse: "Reverse", confirmReverse: "Confirm Reverse", closeDoc: "Close", reopen: "Reopen", voidDoc: "Void", confirmVoid: "Confirm Void", print3: "Print (3 copies)", executedAt: "Executed At", source: "Source PO", handler: "Handler", remark: "Remark", reverseBanner: 'Reversal will generate reverse stock moves and restore cost — click "Confirm Reverse" again to execute.', voidBanner: 'Voided bills cannot be recovered — click "Confirm Void" again to execute.', created: "Created" },
@@ -2070,9 +2070,9 @@ function DshPagination({ total, page, pages, onPage, labels }) {
     /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: `lnk ${page < pages ? "" : "off"}`, onClick: () => page < pages && onPage(page + 1), children: labels.next })
   ] });
 }
-function DshDialog({ open, title, subtitle, onClose, footer, children, wide, fill }) {
+function DshDialog({ open, title, subtitle, onClose, footer, children, wide, fill, x3 }) {
   if (!open) return null;
-  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "dsh-mask", onClick: onClose, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `dsh-dialog ${wide ? "w" : ""} ${fill ? "fill" : ""}`, onClick: (e) => e.stopPropagation(), children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "dsh-mask", onClick: onClose, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `dsh-dialog ${wide ? "w" : ""} ${fill ? "fill" : ""} ${x3 ? "x3" : ""}`, onClick: (e) => e.stopPropagation(), children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "dsh-dh", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: title }),
       subtitle ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: subtitle }) : null,
@@ -2220,6 +2220,507 @@ function Workbench() {
     ] })
   ] });
 }
+const CMDS = [
+  { label: "新增采购入库", en: "New Purchase Inbound", path: "/bills?type=1&new=1", keywords: ["采购入库", "入库", "收货", "pi", "inbound"] },
+  { label: "新增采购订单", en: "New Purchase Order", path: "/bills?type=9&new=1", keywords: ["采购订单", "下单", "po", "order"] },
+  { label: "新增采购退货", en: "New Purchase Return", path: "/bills?type=5&new=1", keywords: ["采购退货", "退货"] },
+  { label: "新增销售出库", en: "New Sales Outbound", path: "/bills?type=2&new=1", keywords: ["销售出库", "出库", "发货", "so"] },
+  { label: "新增销售退货", en: "New Sales Return", path: "/bills?type=6&new=1", keywords: ["销售退货"] },
+  { label: "库存调拨", en: "Transfer", path: "/bills?type=3&new=1", keywords: ["调拨", "移库", "transfer"] },
+  { label: "库存盘点", en: "Stock Take", path: "/bills?type=4&new=1", keywords: ["盘点", "stocktake"] },
+  { label: "物料档案", en: "Materials", path: "/master/materials", keywords: ["物料", "新增物料", "档案", "material"] },
+  { label: "往来单位", en: "Partners", path: "/master/partners", keywords: ["供应商", "客户", "往来", "partner"] },
+  { label: "库存查询", en: "Stock", path: "/stock", keywords: ["库存", "现存", "查询库存", "stock"] },
+  { label: "财务核销", en: "Finance", path: "/bills/finance", keywords: ["财务", "收款", "付款", "核销", "转账", "finance"] },
+  { label: "经营看板", en: "Dashboard", path: "/reports/dashboard", keywords: ["看板", "经营", "dashboard"] },
+  { label: "进销存汇总表", en: "Summary Report", path: "/reports/summary", keywords: ["汇总", "进销存汇总", "summary"] },
+  { label: "期初建账", en: "Opening", path: "/master/opening", keywords: ["期初", "建账", "opening"] },
+  { label: "系统设置", en: "Settings", path: "/system/settings", keywords: ["设置", "系统", "settings"] }
+];
+const HIST_KEY = "jxc.ai.history";
+function loadHist() {
+  try {
+    return JSON.parse(localStorage.getItem(HIST_KEY) ?? "[]");
+  } catch {
+    return [];
+  }
+}
+function saveHist(list) {
+  try {
+    localStorage.setItem(HIST_KEY, JSON.stringify(list.slice(0, 50)));
+  } catch {
+  }
+}
+function AiBoard() {
+  const { t, lang: lang2 } = useI18n();
+  const zh2 = lang2 === "zh-CN";
+  const nav = useNavigate();
+  const [q2, setQ] = React.useState("");
+  const [thread, setThread] = React.useState([]);
+  const [hist, setHist] = React.useState(loadHist);
+  const [histDlg, setHistDlg] = React.useState(false);
+  const [histQ, setHistQ] = React.useState("");
+  const [cfgDlg, setCfgDlg] = React.useState(false);
+  const [cfgTab, setCfgTab] = React.useState("ext");
+  const [cfg, setCfg] = React.useState({ baseUrl: "https://api.deepseek.com/v1", model: "", apiKey: "", dshModel: "", dshBase: "http://127.0.0.1:8000/v1", hasKey: false });
+  const [testing, setTesting] = React.useState(false);
+  const [testMsg, setTestMsg] = React.useState(null);
+  const [saveMsg, setSaveMsg] = React.useState("");
+  const [sysDlg, setSysDlg] = React.useState(false);
+  const [sysTab, setSysTab] = React.useState("mem");
+  const [memItems, setMemItems] = React.useState([]);
+  const [kbItems, setKbItems] = React.useState([]);
+  const [sysMsg, setSysMsg] = React.useState("");
+  const [aiErr, setAiErr] = React.useState("");
+  const inputRef = React.useRef(null);
+  const followRef = React.useRef(null);
+  const contentRef = React.useRef(null);
+  const hour = (/* @__PURE__ */ new Date()).getHours();
+  const greet = hour < 5 ? "凌晨好" : hour < 9 ? "早上好" : hour < 12 ? "上午好" : hour < 14 ? "中午好" : hour < 18 ? "下午好" : "晚上好";
+  const matches = React.useMemo(() => {
+    const s = q2.trim().toLowerCase();
+    if (!s) return [];
+    return CMDS.filter((c) => c.label.toLowerCase().includes(s) || c.en.toLowerCase().includes(s) || c.keywords.some((k2) => {
+      const kk = k2.toLowerCase();
+      return kk.includes(s) || s.includes(kk);
+    })).slice(0, 6);
+  }, [q2]);
+  const filtered = React.useMemo(() => {
+    const s = histQ.trim().toLowerCase();
+    if (!s) return hist;
+    return hist.filter((h) => h.q.toLowerCase().includes(s) || h.label.toLowerCase().includes(s));
+  }, [hist, histQ]);
+  const dshOpts = React.useMemo(() => {
+    const o = [
+      { value: "", label: zh2 ? "自动（宿主默认模型）" : "Auto (host default)" },
+      { value: "glm-5.3-flash", label: "glm-5.3-flash" }
+    ];
+    const s = cfg.dshModel.trim();
+    if (s && !o.some((x) => x.value === s)) o.push({ value: s, label: s });
+    return o;
+  }, [cfg.dshModel, zh2]);
+  React.useEffect(() => {
+    var _a;
+    if (thread.length === 0) (_a = inputRef.current) == null ? void 0 : _a.focus();
+  }, [thread.length]);
+  React.useEffect(() => {
+    const reset = () => {
+      setThread([]);
+      setQ("");
+      setAiErr("");
+    };
+    window.addEventListener("m10.ai.reset", reset);
+    return () => window.removeEventListener("m10.ai.reset", reset);
+  }, []);
+  React.useEffect(() => {
+    const el = contentRef.current ?? document.querySelector(".content");
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [thread]);
+  function runMatch(m2, raw) {
+    const list = [{ q: raw, label: m2.label, path: m2.path, at: Date.now() }, ...loadHist().filter((x) => x.q !== raw)];
+    saveHist(list);
+    setHist(list.slice(0, 50));
+    nav(m2.path);
+  }
+  function submit() {
+    const s = q2.trim();
+    if (!s) return;
+    const questionish = s.length >= 12 || /(哪些|多少|怎么|为什么|统计|汇总|排行|最多|最少|合计|平均|[?？])/.test(s);
+    if (!questionish && matches[0]) {
+      runMatch(matches[0], s);
+      return;
+    }
+    void ask(s);
+  }
+  async function ask(question) {
+    var _a;
+    setThread((prev) => [...prev, { q: question, status: "running" }]);
+    setQ("");
+    try {
+      const r = await http.post("/ai/query", { q: question });
+      setThread((prev) => prev.map((x) => x.q === question && x.status === "running" ? { ...x, status: "done", sql: r.sql, columns: r.columns, rows: r.rows, rowCount: r.rowCount, ms: r.ms, model: r.model, memAdded: r.memAdded, kbAdded: r.kbAdded } : x));
+      const list = [{ q: question, label: "AI 查询", path: "/ai", at: Date.now(), kind: "ai", aiq: question }, ...loadHist().filter((x) => x.q !== question)];
+      saveHist(list);
+      setHist(list.slice(0, 50));
+    } catch (e) {
+      const msg = e instanceof ApiError ? e.message : "AI 查询失败";
+      setThread((prev) => prev.map((x) => x.q === question && x.status === "running" ? { ...x, status: "error", error: msg } : x));
+    } finally {
+      (_a = followRef.current) == null ? void 0 : _a.focus();
+    }
+  }
+  function submitFollow() {
+    const s = q2.trim();
+    if (!s) return;
+    void ask(s);
+  }
+  function newSession() {
+    var _a;
+    setThread([]);
+    setQ("");
+    (_a = inputRef.current) == null ? void 0 : _a.focus();
+  }
+  async function openCfg() {
+    setCfgDlg(true);
+    setTestMsg(null);
+    setSaveMsg("");
+    try {
+      const d = await http.get("/system/ai-config");
+      setCfgTab(d.provider === "dsh" ? "dsh" : "ext");
+      setCfg({ baseUrl: d.baseUrl ?? "https://api.deepseek.com/v1", model: d.model ?? "", apiKey: "", dshModel: d.dshModel ?? "", dshBase: d.dshBase ?? "http://127.0.0.1:8000/v1", hasKey: !!d.hasKey });
+    } catch {
+    }
+  }
+  async function saveCfg() {
+    setSaveMsg("");
+    setTestMsg(null);
+    try {
+      await http.put("/system/ai-config", { provider: cfgTab, baseUrl: cfg.baseUrl, model: cfg.model, apiKey: cfg.apiKey, dshModel: cfg.dshModel, dshBase: cfg.dshBase });
+      setCfg((c) => ({ ...c, hasKey: c.apiKey.trim() !== "" || c.hasKey, apiKey: "" }));
+      setSaveMsg(zh2 ? "模型配置已保存" : "Saved");
+    } catch (e) {
+      setSaveMsg(e instanceof ApiError ? e.message : "保存失败");
+    }
+  }
+  async function testCfg() {
+    setTesting(true);
+    setTestMsg(null);
+    setSaveMsg("");
+    try {
+      const r = await http.post(
+        "/system/ai-config/test",
+        { provider: cfgTab, baseUrl: cfg.baseUrl, model: cfg.model, apiKey: cfg.apiKey, dshModel: cfg.dshModel, dshBase: cfg.dshBase }
+      );
+      setTestMsg({ ok: !!r.ok, text: r.ok ? zh2 ? `连接成功${r.ms ? " · " + r.ms + "ms" : ""}${r.note ? " · " + r.note : ""}` : "OK" : zh2 ? "连接失败：" + (r.error ?? "") : "Fail: " + (r.error ?? "") });
+    } catch (e) {
+      setTestMsg({ ok: false, text: e instanceof ApiError ? e.message : "测试失败" });
+    } finally {
+      setTesting(false);
+    }
+  }
+  async function openSys() {
+    setSysDlg(true);
+    setSysMsg("");
+    try {
+      const [m2, k2] = await Promise.all([
+        http.get("/system/ai-memory"),
+        http.get("/system/ai-knowledge")
+      ]);
+      setMemItems(m2.items ?? []);
+      setKbItems(k2.items ?? []);
+    } catch {
+    }
+  }
+  async function saveSys() {
+    setSysMsg("");
+    try {
+      if (sysTab === "mem") await http.put("/system/ai-memory", { items: memItems });
+      else await http.put("/system/ai-knowledge", { items: kbItems });
+      setSysMsg(zh2 ? "已保存" : "Saved");
+    } catch (e) {
+      setSysMsg(e instanceof ApiError ? e.message : "保存失败");
+    }
+  }
+  function exportHtml(x) {
+    const rows = x.rows ?? [];
+    const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const html = [
+      '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>AI 查询报告 · ' + esc(x.q).slice(0, 40) + "</title>",
+      '<style>body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:24px;color:#171a1d;background:#f2f3f5}',
+      ".card{background:#fff;border:1px solid #e4e7eb;border-radius:12px;padding:18px;margin-bottom:14px}",
+      "h1{font-size:20px;margin:0 0 6px}h3{font-size:15px;margin:0 0 8px}",
+      ".meta{color:#8a919c;font-size:12.5px;margin-bottom:10px}",
+      "pre{background:#0f1115;color:#dde6f5;border-radius:8px;padding:10px;font-size:12.5px;overflow:auto;white-space:pre-wrap}",
+      "table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}",
+      "th,td{border:1px solid #e4e7eb;padding:6px 9px;text-align:left}th{background:#f7f8fa}",
+      "tr:nth-child(even) td{background:#fafbfc}</style></head><body>",
+      "<h1>AI 查询报告</h1>",
+      '<div class="card"><h3>问题</h3><div>' + esc(x.q) + "</div>",
+      '<div class="meta">生成时间：' + (/* @__PURE__ */ new Date()).toLocaleString("zh-CN") + " · 模型：" + esc(x.model ?? "") + " · 耗时：" + (x.ms ?? 0) + "ms · 结果：" + (x.rowCount ?? 0) + " 行</div></div>",
+      '<div class="card"><h3>SQL</h3><pre>' + esc(x.sql ?? "") + "</pre></div>",
+      '<div class="card"><h3>结果（数据窗体）</h3><div style="overflow:auto"><table><thead><tr>',
+      (x.columns ?? []).map((c) => "<th>" + esc(c) + "</th>").join(""),
+      "</tr></thead><tbody>",
+      rows.map((r) => "<tr>" + (x.columns ?? []).map((c) => "<td>" + esc(r[c] ?? "") + "</td>").join("") + "</tr>").join(""),
+      "</tbody></table></div></div></body></html>"
+    ].join("");
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "AI查询_" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 10) + "_" + Date.now().toString().slice(-4) + ".html";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+  async function exportExcel(x) {
+    setAiErr("");
+    try {
+      const base = globalThis.__DSH_API_BASE__ || "";
+      const tk = localStorage.getItem("jxc.token") ?? "";
+      const res = await fetch(base + "/api/v1/ai/export", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: "Bearer " + tk },
+        body: JSON.stringify({ columns: x.columns ?? [], rows: (x.rows ?? []).slice(0, 500) })
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const blob = await res.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "AI查询_" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 10) + "_" + Date.now().toString().slice(-4) + ".xlsx";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    } catch (e) {
+      setAiErr(zh2 ? "Excel 导出失败：" + String((e == null ? void 0 : e.message) ?? e) : "Export failed");
+    }
+  }
+  const boardView = thread.length === 0;
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    DshPage,
+    {
+      title: zh2 ? "AI 工作台" : "AI Workbench",
+      compact: true,
+      actions: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", gap: 8 }, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { variant: "primary", onClick: newSession, children: zh2 ? "新建对话" : "New Session" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { onClick: () => {
+          setHistDlg(true);
+          setHistQ("");
+        }, children: zh2 ? "历史对话" : "History" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { onClick: () => void openCfg(), children: zh2 ? "模型配置" : "Models" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { onClick: () => void openSys(), children: zh2 ? "AI 系统设置" : "AI Settings" })
+      ] }),
+      children: [
+        boardView ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ai-card", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "ai-greet", children: greet }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "ai-sub", children: zh2 ? "询问进销存数据（AI 查询），或直达任意功能模块。" : "Ask your data, or jump to any module." }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ai-box", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "input",
+                {
+                  ref: inputRef,
+                  className: "ai-input",
+                  value: q2,
+                  placeholder: zh2 ? "问数据或输指令（如「库存最多的10个物料」「采购入库」）…" : "Ask data or type a command…",
+                  onChange: (e) => setQ(e.target.value),
+                  onKeyDown: (e) => {
+                    if (e.key === "Enter") submit();
+                  }
+                }
+              ),
+              matches.length > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ai-matches", children: matches.map((m2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "ai-match", onClick: () => runMatch(m2, q2.trim()), children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: zh2 ? m2.label : m2.en }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: m2.path })
+              ] }, m2.path + m2.label)) }) : null,
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ai-chips", children: CMDS.filter((c) => !["物料档案", "往来单位", "系统设置", "期初建账"].includes(c.label)).map((c) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ai-chip", onClick: () => nav(c.path), children: zh2 ? c.label : c.en }, c.label)) })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ai-overview", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Workbench, {}) })
+        ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ai-thread", ref: (el) => {
+          contentRef.current = el;
+        }, children: [
+          aiErr ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshBanner, { tone: "r", children: aiErr }) : null,
+          thread.map((x, i) => /* @__PURE__ */ jsxRuntimeExports.jsxs(React.Fragment, { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ai-u", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "bubble", children: x.q }) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ai-a", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mark", children: "M10" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "card", children: x.status === "running" ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ai-stage", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "spin", children: "…" }),
+                zh2 ? "正在理解问题并生成只读 SQL…" : "Generating SQL…"
+              ] }) : x.status === "error" ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshBanner, { tone: "r", children: x.error }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ai-stage", children: [
+                  "✓ ",
+                  zh2 ? "已生成只读 SQL 并执行" : "SQL generated & executed"
+                ] }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ai-meta", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+                    x.rowCount,
+                    " ",
+                    zh2 ? "行" : "rows"
+                  ] }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+                    x.ms,
+                    "ms"
+                  ] }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: x.model }),
+                  (x.memAdded ?? 0) + (x.kbAdded ?? 0) > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: "var(--fde-color-success)" }, children: zh2 ? `自动记忆 +${x.memAdded} · 知识库 +${x.kbAdded}` : `+${x.memAdded} mem · +${x.kbAdded} kb` }) : null,
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "dsh-btn sm", onClick: () => setThread((p2) => p2.map((y, j) => j === i ? { ...y, sqlShow: !y.sqlShow } : y)), children: x.sqlShow ? zh2 ? "隐藏 SQL" : "Hide SQL" : zh2 ? "查看 SQL" : "View SQL" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "dsh-btn sm", onClick: () => void exportExcel(x), children: zh2 ? "导出 Excel" : "Excel" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "dsh-btn sm", onClick: () => exportHtml(x), children: zh2 ? "导出 HTML" : "Export HTML" })
+                ] }),
+                x.sqlShow ? /* @__PURE__ */ jsxRuntimeExports.jsx("pre", { className: "ai-sql", children: x.sql }) : null,
+                (x.rows ?? []).length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ai-stage", children: zh2 ? "查询结果为空。" : "No rows." }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "table-wrap", style: { maxHeight: 340, marginTop: 8 }, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("table", { className: "dsh-tbl", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("thead", { children: /* @__PURE__ */ jsxRuntimeExports.jsx("tr", { children: (x.columns ?? []).map((c) => /* @__PURE__ */ jsxRuntimeExports.jsx("th", { children: c }, c)) }) }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("tbody", { children: (x.rows ?? []).slice(0, 50).map((r, ri) => /* @__PURE__ */ jsxRuntimeExports.jsx("tr", { children: (x.columns ?? []).map((c) => /* @__PURE__ */ jsxRuntimeExports.jsx("td", { children: String(r[c] ?? "") }, c)) }, ri)) })
+                ] }) }),
+                (x.rowCount ?? 0) > 50 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ai-meta", children: zh2 ? `仅显示前 50 行，共 ${x.rowCount} 行；完整数据请「导出 HTML」。` : `Showing 50 of ${x.rowCount}.` }) : null
+              ] }) })
+            ] })
+          ] }, i)),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ai-follow", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "input",
+              {
+                ref: followRef,
+                className: "dsh-input",
+                style: { flex: 1 },
+                placeholder: zh2 ? "继续提问（AI 将查询数据库，如「上月采购金额合计」）…" : "Continue asking…",
+                value: q2,
+                onChange: (e) => setQ(e.target.value),
+                onKeyDown: (e) => {
+                  if (e.key === "Enter") submitFollow();
+                }
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { variant: "primary", onClick: submitFollow, disabled: !q2.trim() || thread.some((x) => x.status === "running"), children: zh2 ? "发送" : "Send" })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          DshDialog,
+          {
+            open: histDlg,
+            title: zh2 ? "历史对话" : "History",
+            onClose: () => setHistDlg(false),
+            wide: true,
+            footer: /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { onClick: () => setHistDlg(false), children: t.common.close }),
+              hist.length > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { variant: "danger", onClick: () => {
+                saveHist([]);
+                setHist([]);
+              }, children: zh2 ? "清空历史" : "Clear" }) : null
+            ] }),
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "input",
+                {
+                  className: "dsh-input",
+                  style: { width: "100%", marginBottom: 10 },
+                  placeholder: zh2 ? "搜索指令、模块或单据路径…" : "Search commands or modules…",
+                  value: histQ,
+                  onChange: (e) => setHistQ(e.target.value)
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ai-hist-list", children: filtered.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ai-hist-empty", children: zh2 ? "暂无历史对话" : "No history yet" }) : filtered.map((h, i) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "ai-hist-item", onClick: () => {
+                setHistDlg(false);
+                if (h.kind === "ai" && h.aiq) {
+                  nav("/ai");
+                  setThread((prev) => prev);
+                  void ask(h.aiq);
+                  return;
+                }
+                nav(h.path);
+              }, children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "ai-hist-q", children: h.q }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+                  h.label,
+                  " · ",
+                  new Date(h.at).toLocaleString(zh2 ? "zh-CN" : "en-US", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
+                ] })
+              ] }, h.at + "-" + i)) })
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          DshDialog,
+          {
+            open: cfgDlg,
+            title: zh2 ? "模型配置" : "Model Settings",
+            onClose: () => setCfgDlg(false),
+            wide: true,
+            footer: /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { onClick: () => setCfgDlg(false), children: t.common.close }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { onClick: () => void testCfg(), disabled: testing, children: testing ? zh2 ? "测试中…" : "Testing…" : zh2 ? "测试连接" : "Test" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { variant: "primary", onClick: () => void saveCfg(), children: t.common.save })
+            ] }),
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                DshSegmented,
+                {
+                  value: cfgTab,
+                  onChange: (v) => {
+                    setCfgTab(v);
+                    setTestMsg(null);
+                    setSaveMsg("");
+                  },
+                  options: [{ value: "ext", label: zh2 ? "外接大模型 API" : "External API" }, { value: "dsh", label: zh2 ? "DSH 共享模型" : "DSH Shared" }]
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { height: 14 } }),
+              cfgTab === "ext" ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(DshField, { label: zh2 ? "接口地址" : "Base URL", required: true, children: /* @__PURE__ */ jsxRuntimeExports.jsx(DshInput, { value: cfg.baseUrl, placeholder: "https://api.deepseek.com/v1", onChange: (v) => setCfg((c) => ({ ...c, baseUrl: v })) }) }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(DshField, { label: zh2 ? "模型名称" : "Model", required: true, children: /* @__PURE__ */ jsxRuntimeExports.jsx(DshInput, { value: cfg.model, placeholder: "deepseek-chat", onChange: (v) => setCfg((c) => ({ ...c, model: v })) }) }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(DshField, { label: zh2 ? "API Key" : "API Key", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  DshInput,
+                  {
+                    type: "password",
+                    value: cfg.apiKey,
+                    placeholder: cfg.hasKey ? zh2 ? "已保存 — 留空保持不变" : "Saved — leave empty to keep" : "sk-…",
+                    onChange: (v) => setCfg((c) => ({ ...c, apiKey: v }))
+                  }
+                ) })
+              ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(DshBanner, { tone: "b", children: zh2 ? "经由 OpenAI 兼容网关调用共享模型（默认宿主捆绑地址；也可指向 ollama 等本机网关）。" : "OpenAI-compatible gateway for shared models." }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { height: 12 } }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(DshField, { label: zh2 ? "网关地址" : "Gateway URL", children: /* @__PURE__ */ jsxRuntimeExports.jsx(DshInput, { value: cfg.dshBase, placeholder: "http://127.0.0.1:8000/v1", onChange: (v) => setCfg((c) => ({ ...c, dshBase: v })) }) }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(DshField, { label: zh2 ? "共享模型" : "Shared Model", children: /* @__PURE__ */ jsxRuntimeExports.jsx(DshSelect, { value: cfg.dshModel, onChange: (v) => setCfg((c) => ({ ...c, dshModel: v })), options: dshOpts }) })
+              ] }),
+              testMsg ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshBanner, { tone: testMsg.ok ? "g" : "r", children: testMsg.text }) : null,
+              saveMsg ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshBanner, { tone: "g", children: saveMsg }) : null
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          DshDialog,
+          {
+            open: sysDlg,
+            title: zh2 ? "AI 系统设置" : "AI System Settings",
+            onClose: () => setSysDlg(false),
+            x3: true,
+            footer: /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { onClick: () => setSysDlg(false), children: t.common.close }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { variant: "primary", onClick: () => void saveSys(), children: t.common.save })
+            ] }),
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                DshSegmented,
+                {
+                  value: sysTab,
+                  onChange: (v) => {
+                    setSysTab(v);
+                    setSysMsg("");
+                  },
+                  options: [{ value: "mem", label: zh2 ? "对话记忆" : "Memory" }, { value: "kb", label: zh2 ? "知识库" : "Knowledge" }]
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { height: 12 } }),
+              sysMsg ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshBanner, { tone: "g", children: sysMsg }) : null,
+              sysTab === "mem" ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { fontSize: 13, color: "var(--fde-color-text-2)", margin: "4px 0 10px" }, children: zh2 ? "对话记忆是跨会话生效的业务约定与偏好，AI 查询时会自动遵循（上限 50 条）。" : "Memories persist across sessions and guide AI queries." }),
+                memItems.map((m2, i) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", gap: 8, marginBottom: 8 }, children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { style: { flex: "none", width: 26, textAlign: "right", fontSize: 13, color: "var(--fde-color-text-3)", paddingTop: 7 }, children: [
+                    i + 1,
+                    "."
+                  ] }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("input", { className: "dsh-input", style: { flex: 1 }, value: m2, onChange: (e) => setMemItems((list) => list.map((x, j) => j === i ? e.target.value : x)) }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { variant: "danger", onClick: () => setMemItems((list) => list.filter((_, j) => j !== i)), children: t.common.del })
+                ] }, i)),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { onClick: () => setMemItems((list) => [...list, ""]), children: zh2 ? "+ 新增记忆" : "+ Add" })
+              ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { fontSize: 13, color: "var(--fde-color-text-2)", margin: "4px 0 10px" }, children: zh2 ? "知识库条目作为背景知识注入 AI（上限 30 条），例如物料分类口径、默认税率、业务规则说明。" : "Knowledge entries are injected as background for AI." }),
+                kbItems.map((k2, i) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { border: "1px solid var(--fde-color-line)", borderRadius: 10, padding: 10, marginBottom: 8 }, children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", gap: 8, marginBottom: 6 }, children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("input", { className: "dsh-input", style: { flex: 1 }, value: k2.title, placeholder: zh2 ? "标题（如：默认税率口径）" : "Title", onChange: (e) => setKbItems((list) => list.map((x, j) => j === i ? { ...x, title: e.target.value } : x)) }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { variant: "danger", onClick: () => setKbItems((list) => list.filter((_, j) => j !== i)), children: t.common.del })
+                  ] }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("input", { className: "dsh-input", style: { width: "100%" }, value: k2.content, placeholder: zh2 ? "内容（如：所有报表税率默认 13%，出口物料为 0）" : "Content", onChange: (e) => setKbItems((list) => list.map((x, j) => j === i ? { ...x, content: e.target.value } : x)) })
+                ] }, i)),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { onClick: () => setKbItems((list) => [...list, { title: "", content: "" }]), children: zh2 ? "+ 新增条目" : "+ Add" })
+              ] })
+            ]
+          }
+        )
+      ]
+    }
+  );
+}
 function printSheet() {
   document.body.classList.add("printing-sheet");
   const done = () => document.body.classList.remove("printing-sheet");
@@ -2282,6 +2783,7 @@ function Bills() {
   const [creating, setCreating] = React.useState(params.get("new") === "1");
   const [detailId, setDetailId] = React.useState(params.get("open") ? Number(params.get("open")) : null);
   const [push, setPush] = React.useState(null);
+  const [editingId, setEditingId] = React.useState(null);
   const load = React.useCallback(async () => {
     setLoading(true);
     try {
@@ -2478,12 +2980,20 @@ function Bills() {
         }, onPush: (type, source) => {
           setDetailId(null);
           setPush({ type, source });
+        }, onEdit: (eid) => {
+          setDetailId(null);
+          setEditingId(eid);
+        } }) : null,
+        editingId ? /* @__PURE__ */ jsxRuntimeExports.jsx(BillCreate, { editId: editingId, onClose: () => setEditingId(null), onCreated: (eid) => {
+          setEditingId(null);
+          setDetailId(eid);
+          void load();
         } }) : null
       ]
     }
   );
 }
-function BillCreate({ defaultType, prefill, onClose, onCreated }) {
+function BillCreate({ defaultType, prefill, editId, onClose, onCreated }) {
   const { t } = useI18n();
   const [form, setForm] = React.useState(prefill ? {
     type: prefill.type ?? defaultType ?? 1,
@@ -2521,20 +3031,35 @@ function BillCreate({ defaultType, prefill, onClose, onCreated }) {
   React.useEffect(() => {
     void (async () => {
       try {
-        const [w, p2, m2, h] = await Promise.all([
+        const [w, p2, m2, h, bill] = await Promise.all([
           http.get("/warehouses"),
           http.get("/partners?size=200"),
           http.get("/materials?size=200"),
-          http.get("/staff")
+          http.get("/staff"),
+          editId ? http.get(`/bills/${editId}`) : Promise.resolve(null)
         ]);
         setWarehouses(asList(w));
         setPartners(asList(p2));
         setMaterials(asList(m2));
         setHandlers(asList(h));
-        setForm((f2) => {
-          var _a, _b;
-          return { ...f2, warehouseId: ((_a = asList(w)[0]) == null ? void 0 : _a.id) ?? 0, lines: [{ ...f2.lines[0], materialId: ((_b = asList(m2)[0]) == null ? void 0 : _b.id) ?? 0 }] };
-        });
+        if (bill) {
+          setForm({
+            type: bill.type,
+            billDate: bill.billDate,
+            warehouseId: bill.warehouseId,
+            toWarehouseId: bill.toWarehouseId ?? 0,
+            partnerId: bill.partnerId ?? 0,
+            sourceBillId: bill.sourceBillId ?? 0,
+            handlerId: 0,
+            remark: bill.remark ?? "",
+            lines: (bill.lines ?? []).map((l2) => ({ materialId: l2.materialId, qty: String(l2.qty), price: String(l2.price), batchNo: l2.batchNo ?? "" }))
+          });
+        } else {
+          setForm((f2) => {
+            var _a, _b;
+            return { ...f2, warehouseId: ((_a = asList(w)[0]) == null ? void 0 : _a.id) ?? 0, lines: [{ ...f2.lines[0], materialId: ((_b = asList(m2)[0]) == null ? void 0 : _b.id) ?? 0 }] };
+          });
+        }
       } catch (e) {
         setError(e instanceof ApiError ? e.message : "加载基础资料失败");
       }
@@ -2561,7 +3086,7 @@ function BillCreate({ defaultType, prefill, onClose, onCreated }) {
     setBusy(true);
     setError("");
     try {
-      const bill = await http.post("/bills", {
+      const payload = {
         type: form.type,
         billDate: form.billDate,
         warehouseId: form.warehouseId,
@@ -2575,10 +3100,16 @@ function BillCreate({ defaultType, prefill, onClose, onCreated }) {
           price: l2.price,
           batchNo: batchRequired(l2.materialId) && l2.batchNo.trim() ? l2.batchNo.trim() : null
         }))
-      });
+      };
+      if (editId) {
+        await http.putVoid(`/bills/${editId}`, payload);
+        onCreated(editId);
+        return;
+      }
+      const bill = await http.post("/bills", payload);
       onCreated(bill.id);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "创建失败");
+      setError(e instanceof ApiError ? e.message : editId ? "保存失败" : "创建失败");
     } finally {
       setBusy(false);
     }
@@ -2604,12 +3135,12 @@ function BillCreate({ defaultType, prefill, onClose, onCreated }) {
     {
       open: true,
       fill: true,
-      title: t.common.create + " " + t.bill.title,
+      title: (editId ? t.common.edit : t.common.create) + " " + t.bill.title,
       subtitle: "草稿",
       onClose,
       footer: /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { onClick: onClose, children: t.common.cancel }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { variant: "primary", disabled: busy, onClick: () => void submit(), children: t.common.create })
+        /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { variant: "primary", disabled: busy, onClick: () => void submit(), children: editId ? t.common.save : t.common.create })
       ] }),
       children: [
         error ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshBanner, { tone: "r", children: error }) : null,
@@ -2618,6 +3149,7 @@ function BillCreate({ defaultType, prefill, onClose, onCreated }) {
             DshSelect,
             {
               value: String(form.type),
+              disabled: !!editId,
               onChange: (v) => setForm((f2) => ({ ...f2, type: Number(v) })),
               options: Object.entries(t.bill.types).map(([k2, label]) => ({ value: k2.replace("t", ""), label }))
             }
@@ -2717,7 +3249,7 @@ function BillCreate({ defaultType, prefill, onClose, onCreated }) {
     setForm((f2) => f2.lines.length > 1 ? { ...f2, lines: f2.lines.filter((_, j) => j !== i) } : f2);
   }
 }
-function BillDetail({ id, onClose, onChanged, onPush }) {
+function BillDetail({ id, onClose, onChanged, onPush, onEdit }) {
   const { t, lang: lang2 } = useI18n();
   const zh2 = lang2 === "zh-CN";
   const [bill, setBill] = React.useState(null);
@@ -2725,6 +3257,7 @@ function BillDetail({ id, onClose, onChanged, onPush }) {
   const [confirming, setConfirming] = React.useState(null);
   const [busy, setBusy] = React.useState(false);
   const [print3Open, setPrint3Open] = React.useState(false);
+  const [delHint, setDelHint] = React.useState("");
   React.useEffect(() => {
     if (!print3Open) return;
     const done = () => setPrint3Open(false);
@@ -2749,6 +3282,7 @@ function BillDetail({ id, onClose, onChanged, onPush }) {
     }
     setBusy(true);
     setError("");
+    setDelHint("");
     try {
       await http.postVoid(`/bills/${id}/${action}`);
       setConfirming(null);
@@ -2766,7 +3300,7 @@ function BillDetail({ id, onClose, onChanged, onPush }) {
   const state = STATE$1[bill.state];
   const stateLabel = t.bill.states[state.label];
   const actions = [];
-  if (bill.state === 0) actions.push({ label: t.bill.submit, action: "submit" }, { label: t.bill.voidDoc, action: "void", confirm: "void", danger: true });
+  if (bill.state === 0) actions.push({ label: zh2 ? "编辑" : "Edit", action: "__edit" }, { label: t.bill.submit, action: "submit" }, { label: t.bill.voidDoc, action: "void", confirm: "void", danger: true });
   if (bill.state === 1) actions.push({ label: t.bill.approve, action: "approve" }, { label: t.bill.reject, action: "reject" }, { label: t.bill.voidDoc, action: "void", confirm: "void", danger: true });
   if (bill.state === 2 && bill.type !== 9) actions.push({ label: t.bill.execute, action: "execute" });
   if (bill.state === 2 && bill.type === 9) actions.push({ label: t.bill.closeDoc, action: "close" });
@@ -2787,6 +3321,9 @@ function BillDetail({ id, onClose, onChanged, onPush }) {
       onClose,
       footer: /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { onClick: onClose, children: t.common.close }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { variant: "danger", onClick: () => setDelHint(
+          bill.state === 0 || bill.state === 1 ? zh2 ? "单据不可直接删除：草稿 / 已提交单据请使用「作废」保留留痕，草稿修改请用「编辑」。" : "Bills cannot be deleted; use Void for drafts." : bill.state === 2 ? zh2 ? "单据不可删除：已审核单据请先「反审核」或「驳回」纠错。" : "Un-approve or reject first." : bill.state === 3 ? zh2 ? "单据不可删除：已执行单据请先「冲回」，再「作废」。" : "Reverse first, then void." : zh2 ? "该单据已作废。" : "Already voided."
+        ), children: zh2 ? "删除" : "Delete" }),
         actions.map((a) => /* @__PURE__ */ jsxRuntimeExports.jsx(
           DshButton,
           {
@@ -2795,6 +3332,10 @@ function BillDetail({ id, onClose, onChanged, onPush }) {
             onClick: () => {
               if (a.action === "__print3") {
                 setPrint3Open(true);
+                return;
+              }
+              if (a.action === "__edit") {
+                onEdit == null ? void 0 : onEdit(bill.id);
                 return;
               }
               if (a.action.startsWith("__push_")) {
@@ -2814,6 +3355,7 @@ function BillDetail({ id, onClose, onChanged, onPush }) {
           error,
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "code", children: (error.match(/\((\w+_)\w+\)/) ?? [])[1] ?? "" })
         ] }) : null,
+        delHint ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshBanner, { tone: "w", children: delHint }) : null,
         confirming === "reverse" ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshBanner, { tone: "w", children: t.bill.reverseBanner }) : null,
         confirming === "void" ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshBanner, { tone: "w", children: t.bill.voidBanner }) : null,
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "dsh-grid", children: [
@@ -2961,6 +3503,7 @@ function FinanceBills() {
   const pageSize = 15;
   const [creating, setCreating] = React.useState(false);
   const [detailId, setDetailId] = React.useState(null);
+  const [editingId, setEditingId] = React.useState(null);
   const load = React.useCallback(async () => {
     setLoading(true);
     try {
@@ -3098,15 +3641,23 @@ function FinanceBills() {
           setCreating(false);
           void load();
         } }) : null,
+        editingId ? /* @__PURE__ */ jsxRuntimeExports.jsx(FinanceCreate, { editId: editingId, onClose: () => setEditingId(null), onSaved: (eid) => {
+          setEditingId(null);
+          setDetailId(eid);
+          void load();
+        } }) : null,
         detailId ? /* @__PURE__ */ jsxRuntimeExports.jsx(FinanceDetail, { id: detailId, onClose: () => {
           setDetailId(null);
           void load();
+        }, onEdit: (fid) => {
+          setDetailId(null);
+          setEditingId(fid);
         } }) : null
       ]
     }
   );
 }
-function FinanceCreate({ onClose }) {
+function FinanceCreate({ editId, onClose, onSaved }) {
   const { t } = useI18n();
   const [type, setType] = React.useState(1);
   const [form, setForm] = React.useState({ partnerId: 0, accountId: 0, toAccountId: 0, totalAmount: "", discountAmount: "0", remark: "" });
@@ -3116,35 +3667,43 @@ function FinanceCreate({ onClose }) {
   const [allocAmt, setAllocAmt] = React.useState({});
   const [error, setError] = React.useState("");
   const [busy, setBusy] = React.useState(false);
+  const billAllocsRef = React.useRef([]);
   const isTransfer = type === 3;
   const actual = Math.max(0, Number(form.totalAmount || 0) - Number(form.discountAmount || 0));
   React.useEffect(() => {
     void (async () => {
-      const [p2, a] = await Promise.all([
+      const [p2, a, bill] = await Promise.all([
         http.get("/partners?size=200"),
-        http.get("/accounts")
+        http.get("/accounts"),
+        editId ? http.get(`/finance-bills/${editId}`) : Promise.resolve(null)
       ]);
       setPartners(asList(p2));
       setAccounts(asList(a));
-      setForm((f2) => {
-        var _a;
-        return { ...f2, accountId: ((_a = asList(a)[0]) == null ? void 0 : _a.id) ?? 0 };
-      });
+      if (bill) {
+        setType(bill.type);
+        setForm({ partnerId: bill.partnerId ?? 0, accountId: bill.accountId ?? 0, toAccountId: bill.toAccountId ?? 0, totalAmount: String(bill.totalAmount ?? ""), discountAmount: String(bill.discountAmount ?? "0"), remark: bill.remark ?? "" });
+        billAllocsRef.current = bill.allocations ?? [];
+      } else {
+        setForm((f2) => {
+          var _a;
+          return { ...f2, accountId: ((_a = asList(a)[0]) == null ? void 0 : _a.id) ?? 0 };
+        });
+      }
     })();
   }, []);
   React.useEffect(() => {
+    if (editId) return;
     setAllocs([]);
     setAllocAmt({});
     if (isTransfer || !form.partnerId) return;
     void http.get(`/finance-bills/open-bills${qs({ type, partnerId: form.partnerId })}`).then(setAllocs).catch(() => {
     });
-  }, [isTransfer, type, form.partnerId]);
+  }, [editId, isTransfer, type, form.partnerId]);
   async function submit() {
-    const allocations = allocs.map((b) => ({ sourceBillId: b.id, amount: Number(allocAmt[b.id] || 0) })).filter((a) => a.amount !== 0).filter((x) => x.amount > 0);
     setBusy(true);
     setError("");
     try {
-      await http.post("/finance-bills", {
+      const payload = {
         type,
         partnerId: isTransfer ? null : form.partnerId || null,
         accountId: form.accountId,
@@ -3152,8 +3711,14 @@ function FinanceCreate({ onClose }) {
         totalAmount: form.totalAmount || "0",
         discountAmount: form.discountAmount || "0",
         remark: form.remark || null,
-        allocations: allocations.map((a) => ({ sourceBillId: a.sourceBillId, amount: String(a.amount) }))
-      });
+        allocations: editId ? billAllocsRef.current.map((a) => ({ sourceBillId: a.sourceBillId, amount: a.amount })) : allocs.map((b) => ({ sourceBillId: b.id, amount: Number(allocAmt[b.id] || 0) })).filter((a) => a.amount !== 0).filter((x) => x.amount > 0).map((a) => ({ sourceBillId: a.sourceBillId, amount: String(a.amount) }))
+      };
+      if (editId) {
+        await http.putVoid(`/finance-bills/${editId}`, payload);
+        onSaved == null ? void 0 : onSaved(editId);
+        return;
+      }
+      await http.post("/finance-bills", payload);
       onClose();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "保存失败");
@@ -3167,16 +3732,19 @@ function FinanceCreate({ onClose }) {
     {
       open: true,
       fill: true,
-      title: t.finance.newDoc,
-      subtitle: "收款 / 付款 / 账户转账",
+      title: editId ? t.common.edit + " " + t.finance.title : t.finance.newDoc,
+      subtitle: editId ? "草稿" : "收款 / 付款 / 账户转账",
       onClose,
       footer: /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { onClick: onClose, children: t.common.close }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { variant: "primary", disabled: busy, onClick: () => void submit(), children: t.finance.saveApprove })
+        /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { variant: "primary", disabled: busy, onClick: () => void submit(), children: editId ? t.common.save : t.finance.saveApprove })
       ] }),
       children: [
         error ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshBanner, { tone: "r", children: error }) : null,
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "dsh-filters", style: { marginBottom: 12 }, children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+        editId ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "dsh-filters", style: { marginBottom: 12 }, children: /* @__PURE__ */ jsxRuntimeExports.jsxs(DshStatusTag, { tone: "n", children: [
+          type === 1 ? "收款" : type === 2 ? "付款" : "转账",
+          " · 类型不可修改"
+        ] }) }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "dsh-filters", style: { marginBottom: 12 }, children: /* @__PURE__ */ jsxRuntimeExports.jsx(
           DshSegmented,
           {
             value: String(type),
@@ -3214,7 +3782,22 @@ function FinanceCreate({ onClose }) {
           !isTransfer ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshField, { label: t.finance.actual, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "num", style: { fontSize: 16 }, children: actual.toFixed(2) }) }) : null,
           /* @__PURE__ */ jsxRuntimeExports.jsx(DshField, { label: t.bill.remark, children: /* @__PURE__ */ jsxRuntimeExports.jsx(DshInput, { value: form.remark, onChange: (v) => setForm((f2) => ({ ...f2, remark: v })) }) })
         ] }),
-        !isTransfer ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        editId ? billAllocsRef.current.length > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { fontSize: 13, color: "var(--fde-color-text-2)", margin: "4px 0 6px" }, children: [
+            t.finance.alloc,
+            "（草稿核销随单保留）"
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("table", { className: "dsh-tbl", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("thead", { children: /* @__PURE__ */ jsxRuntimeExports.jsxs("tr", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("th", { children: "源单号" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("th", { className: "num", children: "本次核销" })
+            ] }) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("tbody", { children: billAllocsRef.current.map((a) => /* @__PURE__ */ jsxRuntimeExports.jsxs("tr", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("td", { className: "mono", children: a.sourceBillNo ?? a.sourceBillId }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("td", { className: "num", children: a.amount })
+            ] }, a.sourceBillId)) })
+          ] })
+        ] }) : null : !isTransfer ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { fontSize: 13, color: "var(--fde-color-text-2)", margin: "4px 0 6px" }, children: t.finance.alloc }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("table", { className: "dsh-tbl", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("thead", { children: /* @__PURE__ */ jsxRuntimeExports.jsxs("tr", { children: [
@@ -3244,11 +3827,13 @@ function FinanceCreate({ onClose }) {
     }
   );
 }
-function FinanceDetail({ id, onClose }) {
-  const { t } = useI18n();
+function FinanceDetail({ id, onClose, onEdit }) {
+  const { t, lang: lang2 } = useI18n();
+  const zh2 = lang2 === "zh-CN";
   const [bill, setBill] = React.useState(null);
   const [error, setError] = React.useState("");
-  const [confirming, setConfirming] = React.useState(false);
+  const [confirming, setConfirming] = React.useState(null);
+  const [delHint, setDelHint] = React.useState("");
   const [print3Open, setPrint3Open] = React.useState(false);
   React.useEffect(() => {
     if (!print3Open) return;
@@ -3268,19 +3853,20 @@ function FinanceDetail({ id, onClose }) {
     void load();
   }, [load]);
   async function act(action) {
-    if (action === "reverse" && !confirming) {
-      setConfirming(true);
+    if ((action === "reverse" || action === "void") && confirming !== action) {
+      setConfirming(action);
       return;
     }
     setBusyAction(true);
     setError("");
+    setDelHint("");
     try {
       await http.postVoid(`/finance-bills/${id}/${action}`);
-      setConfirming(false);
+      setConfirming(null);
       await load();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "操作失败");
-      setConfirming(false);
+      setConfirming(null);
     } finally {
       setBusyAction(false);
     }
@@ -3297,14 +3883,25 @@ function FinanceDetail({ id, onClose }) {
       onClose,
       footer: /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { onClick: onClose, children: t.common.close }),
+        bill.state === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { onClick: () => {
+          onEdit == null ? void 0 : onEdit(bill.id);
+          onClose();
+        }, children: zh2 ? "编辑" : "Edit" }) : null,
         bill.state === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { onClick: () => void act("submit"), children: t.bill.submit }) : null,
+        bill.state === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { variant: confirming === "void" ? "danger" : "ghost", onClick: () => void act("void"), children: confirming === "void" ? t.bill.confirmVoid : t.bill.voidDoc }) : null,
         bill.state === 1 ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { onClick: () => void act("approve"), children: t.bill.approve }) : null,
+        bill.state === 1 ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { variant: confirming === "void" ? "danger" : "ghost", onClick: () => void act("void"), children: confirming === "void" ? t.bill.confirmVoid : t.bill.voidDoc }) : null,
         bill.state === 2 ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { variant: "primary", onClick: () => void act("execute"), children: t.finance.exec }) : null,
-        bill.state === 3 ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { variant: confirming ? "danger" : "ghost", onClick: () => void act("reverse"), children: confirming ? t.finance.reversed + " — 确认" : t.bill.reverse }) : null,
-        bill.state === 3 ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { onClick: () => setPrint3Open(true), children: t.bill.print3 }) : null
+        bill.state === 2 ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { onClick: () => void act("unapprove"), children: zh2 ? "反审核" : "Un-approve" }) : null,
+        bill.state === 3 ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { variant: confirming === "reverse" ? "danger" : "ghost", onClick: () => void act("reverse"), children: confirming === "reverse" ? t.finance.reversed + " — 确认" : t.bill.reverse }) : null,
+        bill.state === 3 ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { onClick: () => setPrint3Open(true), children: t.bill.print3 }) : null,
+        /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { variant: "danger", onClick: () => setDelHint(
+          bill.state === 0 || bill.state === 1 ? zh2 ? "财务单据不可直接删除：草稿 / 已提交请使用「作废」保留留痕，草稿修改请用「编辑」。" : "Finance bills cannot be deleted; use Void." : bill.state === 2 ? zh2 ? "财务单据不可删除：已审核单据请先「反审核」。" : "Un-approve first." : bill.state === 3 ? zh2 ? "财务单据不可删除：已执行单据请先「冲回」。" : "Reverse first." : zh2 ? "该单据已作废。" : "Already voided."
+        ), children: zh2 ? "删除" : "Delete" })
       ] }),
       children: [
         error ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshBanner, { tone: "r", children: error }) : null,
+        delHint ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshBanner, { tone: "w", children: delHint }) : null,
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "dsh-grid", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(DshField, { label: t.bill.type, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: bill.type === 1 ? "收款" : bill.type === 2 ? "付款" : "转账" }) }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(DshField, { label: t.bill.state, children: /* @__PURE__ */ jsxRuntimeExports.jsx(DshStatusTag, { tone: s.tone, children: t.bill.states[s.label] }) }),
@@ -3960,7 +4557,7 @@ function useConfigs(lang2, uoms, cats) {
         isBatchManaged: r.isBatchManaged ? "1" : "",
         isActive: r.isActive ? "1" : ""
       }),
-      newRow: () => ({ code: "", name: "", spec: "", baseUnitId: "", categoryId: "", taxRate: "13", safetyStock: "0", maxStock: "0", isBatchManaged: "", isActive: "1" })
+      newRow: () => ({ code: "", name: "", spec: "", baseUnitId: uoms[0] ? String(uoms[0].id) : "", categoryId: "", taxRate: "13", safetyStock: "0", maxStock: "0", isBatchManaged: "", isActive: "1" })
     },
     partners: {
       activeFilter: true,
@@ -3970,6 +4567,7 @@ function useConfigs(lang2, uoms, cats) {
       detailPath: (id) => `/partners/${id}`,
       createPath: "/partners",
       updatePath: (id) => `/partners/${id}`,
+      deletePath: (id) => `/partners/${id}`,
       approvePath: (id) => `/partners/${id}/approve`,
       unapprovePath: (id) => `/partners/${id}/unapprove`,
       exportPath: "/partners/export",
@@ -4066,6 +4664,7 @@ function useConfigs(lang2, uoms, cats) {
       paged: false,
       createPath: "/accounts",
       updatePath: (id) => `/accounts/${id}`,
+      deletePath: (id) => `/accounts/${id}`,
       approvePath: (id) => `/accounts/${id}/approve`,
       unapprovePath: (id) => `/accounts/${id}/unapprove`,
       exportPath: "/accounts/export",
@@ -4139,6 +4738,7 @@ function useConfigs(lang2, uoms, cats) {
       paged: true,
       createPath: "/staff",
       updatePath: (id) => `/staff/${id}`,
+      deletePath: (id) => `/staff/${id}`,
       approvePath: (id) => `/staff/${id}/approve`,
       unapprovePath: (id) => `/staff/${id}/unapprove`,
       exportPath: "/staff/export",
@@ -4346,10 +4946,8 @@ function MasterCrud({ cfg }) {
           ] }) : null,
           cfg.deletePath ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { variant: "danger", onClick: () => {
             const id = Number([...sel][0]);
-            http.del(cfg.deletePath(id)).then(() => {
-              setSel(/* @__PURE__ */ new Set());
-              void load();
-            }).catch((e) => setError(e instanceof ApiError ? e.message : "删除失败"));
+            const row = rows.find((r) => Number(r.id) === id) ?? {};
+            setDeleting({ row, id, step: false });
           }, children: lang2 === "zh-CN" ? "删除" : "Delete" }) : null
         ] }) : null
       ] }),
@@ -4475,7 +5073,7 @@ function MasterCrud({ cfg }) {
             ]
           }
         ),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
           DshDialog,
           {
             open: !!deleting,
@@ -4485,44 +5083,68 @@ function MasterCrud({ cfg }) {
               /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { onClick: () => setDeleting(null), children: t.common.cancel }),
               /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { variant: "danger", onClick: () => (deleting == null ? void 0 : deleting.step) ? void doDelete() : setDeleting((d) => d ? { ...d, step: true } : d), children: (deleting == null ? void 0 : deleting.step) ? `${t.common.del}?` : t.common.del })
             ] }),
-            children: /* @__PURE__ */ jsxRuntimeExports.jsx(DshBanner, { tone: "w", children: lang2 === "zh-CN" ? "删除/停用后历史单据保留，被引用时系统会拦截。" : "History is kept; referenced records will be rejected." })
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(DshBanner, { tone: "w", children: lang2 === "zh-CN" ? "删除为「停用留痕」：历史单据保留，列表状态选「全部」时可见。" : "Delete deactivates the record; history is kept." }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { fontSize: 13, color: "var(--fde-color-text-2)", marginTop: 6 }, children: lang2 === "zh-CN" ? "已审核的记录需先「取消审核」才能删除；被库存或单据引用的记录会被系统拦截，并提示具体原因。" : "Un-approve first; referenced records will be rejected with a reason." }),
+              (deleting == null ? void 0 : deleting.row) && (deleting.row.code || deleting.row.name) ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { fontSize: 13, marginTop: 6 }, children: [
+                lang2 === "zh-CN" ? "本次删除：" : "Deleting: ",
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "mono", children: String(deleting.row.code ?? "") }),
+                " ",
+                String(deleting.row.name ?? "")
+              ] }) : null
+            ]
           }
         )
       ]
     }
   );
 }
+const CAT_TAB = "__cat";
 function DictsView() {
   const { t, lang: lang2 } = useI18n();
   const zh2 = lang2 === "zh-CN";
   const [dicts, setDicts] = React.useState([]);
-  const [active, setActive] = React.useState("");
+  const [cats, setCats] = React.useState([]);
+  const [active, setActive] = React.useState(CAT_TAB);
   const [items, setItems] = React.useState([]);
   const [editing, setEditing] = React.useState(null);
   const [loading, setLoading] = React.useState(true);
+  const isCat = active === CAT_TAB;
   const loadDicts = React.useCallback(async () => {
-    const list = asList(await http.get("/dicts"));
-    setDicts(list);
-    if (list.length > 0 && !active) setActive(list[0].code);
-  }, [active]);
+    setDicts(asList(await http.get("/dicts")));
+  }, []);
+  const loadCats = React.useCallback(async () => {
+    setCats(asList(await http.get("/material-categories")));
+  }, []);
   const loadItems = React.useCallback(async () => {
-    if (!active) return;
+    if (!active || isCat) return;
     setLoading(true);
     try {
       setItems(asList(await http.get(`/dicts/${active}/items`)));
     } finally {
       setLoading(false);
     }
-  }, [active]);
+  }, [active, isCat]);
   React.useEffect(() => {
     void loadDicts();
   }, [loadDicts]);
+  React.useEffect(() => {
+    void loadCats();
+  }, [loadCats]);
   React.useEffect(() => {
     void loadItems();
   }, [loadItems]);
   async function saveItem() {
     if (!editing || !active) return;
     try {
+      if (isCat) {
+        const payload = { code: editing.code, name: editing.name, sort: Number(editing.sort || 0) };
+        if (editing.isEdit) await http.putVoid(`/material-categories/${editing.id}`, payload);
+        else await http.post("/material-categories", payload);
+        setEditing(null);
+        await loadCats();
+        return;
+      }
       if (editing.isEdit) await http.putVoid(`/dicts/${active}/items/${editing.id}`, { code: editing.code, name: editing.name, taxRate: editing.taxRate || null, sort: Number(editing.sort || 0), isActive: true });
       else await http.post(`/dicts/${active}/items`, { code: editing.code, name: editing.name, taxRate: editing.taxRate || null, sort: Number(editing.sort || 0) });
       setEditing(null);
@@ -4532,6 +5154,16 @@ function DictsView() {
     }
   }
   const [error2, setError2] = React.useState("");
+  async function delRecord(id) {
+    if (!active) return;
+    if (!window.confirm(zh2 ? "确认删除该记录？删除为「停用留痕」：历史保留；已审核需先取消审核，被引用会被拦截并提示原因。" : "Delete this record? Delete deactivates it; referenced records are rejected with a reason.")) return;
+    try {
+      await http.del(isCat ? `/material-categories/${id}` : `/dicts/${active}/items/${id}`);
+      await Promise.all([isCat ? loadCats() : loadItems(), loadDicts()]);
+    } catch (e) {
+      setError2(e instanceof ApiError ? e.message : "删除失败");
+    }
+  }
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(
     DshPage,
     {
@@ -4539,7 +5171,7 @@ function DictsView() {
       compact: true,
       actions: /* @__PURE__ */ jsxRuntimeExports.jsx(DshButton, { variant: "primary", onClick: () => setEditing({ code: "", name: "", taxRate: "", sort: "0", isEdit: false }), children: t.common.create }),
       children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "dsh-filters", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "dsh-seg", children: dicts.map((d) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: d.code === active ? "on" : "", onClick: () => setActive(d.code), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "dsh-filters", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "dsh-seg", children: [{ code: CAT_TAB, name: zh2 ? "物料分类" : "Categories", itemCount: cats.length }, ...dicts].map((d) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: d.code === active ? "on" : "", onClick: () => setActive(d.code), children: [
           d.name,
           " ",
           d.itemCount
@@ -4548,16 +5180,28 @@ function DictsView() {
         /* @__PURE__ */ jsxRuntimeExports.jsx(
           DshDataTable,
           {
-            caption: active,
-            loading,
+            caption: isCat ? zh2 ? "物料分类" : "Categories" : active,
+            loading: isCat ? false : loading,
             rowKey: (r) => String(r.id),
-            rows: items,
-            columns: [
+            rows: isCat ? cats : items,
+            columns: isCat ? [
+              { key: "code", title: zh2 ? "编码" : "Code", render: (r) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "mono", children: String(r.code) }) },
+              { key: "name", title: zh2 ? "名称" : "Name" },
+              { key: "sort", title: zh2 ? "排序" : "Order", num: true },
+              { key: "__op", title: zh2 ? "操作" : "Ops", render: (r) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { style: { display: "inline-flex", gap: 6 }, children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "dsh-btn tx", onClick: () => setEditing({ id: Number(r.id), code: String(r.code ?? ""), name: String(r.name ?? ""), taxRate: "", sort: String(r.sort ?? "0"), isEdit: true }), children: zh2 ? "编辑" : "Edit" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "dsh-btn tx", onClick: () => void delRecord(Number(r.id)), children: zh2 ? "删除" : "Delete" })
+              ] }) }
+            ] : [
               { key: "code", title: zh2 ? "编码" : "Code", render: (r) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "mono", children: String(r.code) }) },
               { key: "name", title: zh2 ? "名称" : "Name" },
               { key: "taxRate", title: zh2 ? "默认税率%" : "Tax %", num: true, render: (r) => String(r.taxRate ?? "—") },
               { key: "sort", title: zh2 ? "排序" : "Order", num: true },
-              { key: "isActive", title: t.common.status, render: (r) => TAG(r.isActive, zh2 ? "启用" : "Active", zh2 ? "停用" : "Inactive") }
+              { key: "isActive", title: t.common.status, render: (r) => TAG(r.isActive, zh2 ? "启用" : "Active", zh2 ? "停用" : "Inactive") },
+              { key: "__op", title: zh2 ? "操作" : "Ops", render: (r) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { style: { display: "inline-flex", gap: 6 }, children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "dsh-btn tx", onClick: () => setEditing({ id: Number(r.id), code: String(r.code ?? ""), name: String(r.name ?? ""), taxRate: r.taxRate != null ? String(r.taxRate) : "", sort: String(r.sort ?? "0"), isEdit: true }), children: zh2 ? "编辑" : "Edit" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "dsh-btn tx", onClick: () => void delRecord(Number(r.id)), children: zh2 ? "删除" : "Delete" })
+              ] }) }
             ]
           }
         ),
@@ -4565,7 +5209,7 @@ function DictsView() {
           DshDialog,
           {
             open: !!editing,
-            title: `${(editing == null ? void 0 : editing.isEdit) ? t.common.edit : t.common.create} · ${active}`,
+            title: `${(editing == null ? void 0 : editing.isEdit) ? t.common.edit : t.common.create} · ${isCat ? zh2 ? "物料分类" : "Categories" : active}`,
             onClose: () => setEditing(null),
             wide: true,
             footer: /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
@@ -4575,7 +5219,7 @@ function DictsView() {
             children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "dsh-grid g2", children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(DshField, { label: zh2 ? "编码" : "Code", required: true, children: /* @__PURE__ */ jsxRuntimeExports.jsx(DshInput, { value: (editing == null ? void 0 : editing.code) ?? "", onChange: (v) => setEditing((e) => e ? { ...e, code: v } : e) }) }),
               /* @__PURE__ */ jsxRuntimeExports.jsx(DshField, { label: zh2 ? "名称" : "Name", required: true, children: /* @__PURE__ */ jsxRuntimeExports.jsx(DshInput, { value: (editing == null ? void 0 : editing.name) ?? "", onChange: (v) => setEditing((e) => e ? { ...e, name: v } : e) }) }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx(DshField, { label: zh2 ? "默认税率%" : "Tax %", children: /* @__PURE__ */ jsxRuntimeExports.jsx(DshInput, { value: (editing == null ? void 0 : editing.taxRate) ?? "", onChange: (v) => setEditing((e) => e ? { ...e, taxRate: v } : e) }) }),
+              !isCat ? /* @__PURE__ */ jsxRuntimeExports.jsx(DshField, { label: zh2 ? "默认税率%" : "Tax %", children: /* @__PURE__ */ jsxRuntimeExports.jsx(DshInput, { value: (editing == null ? void 0 : editing.taxRate) ?? "", onChange: (v) => setEditing((e) => e ? { ...e, taxRate: v } : e) }) }) : null,
               /* @__PURE__ */ jsxRuntimeExports.jsx(DshField, { label: zh2 ? "排序" : "Order", children: /* @__PURE__ */ jsxRuntimeExports.jsx(DshInput, { value: (editing == null ? void 0 : editing.sort) ?? "0", onChange: (v) => setEditing((e) => e ? { ...e, sort: v } : e) }) })
             ] })
           }
@@ -5491,6 +6135,7 @@ function loadOpenGroups() {
 }
 function navItems(t) {
   return [
+    { group: null, label: t.nav.ai, path: "/ai", key: "aib" },
     { group: null, label: t.nav.workbench, path: "/", key: "workbench" },
     { group: t.nav.base, label: t.nav.materials, path: "/master/materials", key: "materials" },
     { group: t.nav.base, label: t.nav.partners, path: "/master/partners", key: "partners" },
@@ -5536,6 +6181,21 @@ function isActive(pathname, search, itemPath) {
   if (wanted) return current === wanted;
   return !current;
 }
+function AiRailIcon() {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { width: "17", height: "17", viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: "1.5", "aria-hidden": true, children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("rect", { x: "2", y: "2", width: "5", height: "5", rx: "1.2" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("rect", { x: "9", y: "2", width: "5", height: "5", rx: "1.2" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("rect", { x: "2", y: "9", width: "5", height: "5", rx: "1.2" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M11.5 9.5v5M9 12h5", strokeLinecap: "round" })
+  ] });
+}
+function HomeRailIcon() {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { width: "17", height: "17", viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true, children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M2.5 7.5 8 2.5l5.5 5" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M4.2 7v6.3h7.6V7" })
+  ] });
+}
+const MENU_OPEN_KEY = "jxc.menu.open";
 function Shell({ children }) {
   const { lock, saveSettings, settings } = useSession();
   const { lang: lang2, setLang: setLang2, t } = useI18n();
@@ -5543,7 +6203,7 @@ function Shell({ children }) {
   const items = navItems(t);
   const groups = [];
   for (const it of items) if (!groups.includes(it.group)) groups.push(it.group);
-  const current = items.filter((x) => x.path !== "/").find((x) => isActive(location.pathname, location.search, x.path)) ?? items[0];
+  const current = items.filter((x) => x.path !== "/").find((x) => isActive(location.pathname, location.search, x.path)) ?? items.find((x) => x.path === "/") ?? items[0];
   const grpKind = {
     [t.nav.base]: "base",
     [t.nav.biz]: "biz",
@@ -5551,6 +6211,20 @@ function Shell({ children }) {
     [t.nav.system]: "system"
   };
   const [open, setOpen] = React.useState(loadOpenGroups);
+  const [menuOpen, setMenuOpen] = React.useState(() => {
+    try {
+      return localStorage.getItem(MENU_OPEN_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const toggleMenu = () => setMenuOpen((o) => {
+    try {
+      localStorage.setItem(MENU_OPEN_KEY, o ? "0" : "1");
+    } catch {
+    }
+    return !o;
+  });
   React.useEffect(() => {
     try {
       localStorage.setItem(NAV_OPEN_KEY, JSON.stringify(open));
@@ -5563,7 +6237,31 @@ function Shell({ children }) {
     setOpen((prev) => prev[g] ? prev : { ...prev, [g]: true });
   }, [current.group]);
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "shell", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("aside", { className: "side", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("aside", { className: "rail", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "rail-logo", title: menuOpen ? lang2 === "zh-CN" ? "收起菜单" : "Collapse menu" : lang2 === "zh-CN" ? "展开菜单" : "Expand menu", onClick: toggleMenu, children: "M10" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        Link,
+        {
+          to: "/ai",
+          className: "rail-item" + (current.key === "aib" ? " on" : ""),
+          title: t.nav.ai,
+          onClick: () => {
+            try {
+              window.dispatchEvent(new CustomEvent("m10.ai.reset"));
+            } catch {
+            }
+          },
+          children: /* @__PURE__ */ jsxRuntimeExports.jsx(AiRailIcon, {})
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/", className: "rail-item" + (current.key === "workbench" ? " on" : ""), title: t.nav.workbench, children: /* @__PURE__ */ jsxRuntimeExports.jsx(HomeRailIcon, {}) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/master/materials", className: "rail-item" + (location.pathname.startsWith("/master") ? " on" : ""), title: t.nav.base, children: /* @__PURE__ */ jsxRuntimeExports.jsx(GrpIcon, { kind: "base" }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/bills", className: "rail-item" + (location.pathname.startsWith("/bills") || location.pathname.startsWith("/stock") ? " on" : ""), title: t.nav.biz, children: /* @__PURE__ */ jsxRuntimeExports.jsx(GrpIcon, { kind: "biz" }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/reports/dashboard", className: "rail-item" + (location.pathname.startsWith("/reports") ? " on" : ""), title: t.nav.reports, children: /* @__PURE__ */ jsxRuntimeExports.jsx(GrpIcon, { kind: "reports" }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/system/settings", className: "rail-item" + (location.pathname.startsWith("/system") ? " on" : ""), title: t.nav.system, children: /* @__PURE__ */ jsxRuntimeExports.jsx(GrpIcon, { kind: "system" }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { flex: 1 } })
+    ] }),
+    menuOpen ? /* @__PURE__ */ jsxRuntimeExports.jsxs("aside", { className: "side", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "brand", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mark", children: "M10" }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
@@ -5573,7 +6271,21 @@ function Shell({ children }) {
       ] }),
       groups.map((g) => {
         const inGroup = items.filter((x) => x.group === g);
-        if (g === null) return inGroup.map((it) => /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: it.path, className: isActive(location.pathname, location.search, it.path) ? "on" : "", children: it.label }, it.key));
+        if (g === null) return inGroup.map((it) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+          Link,
+          {
+            to: it.path,
+            className: isActive(location.pathname, location.search, it.path) ? "on" : "",
+            onClick: it.key === "aib" ? () => {
+              try {
+                window.dispatchEvent(new CustomEvent("m10.ai.reset"));
+              } catch {
+              }
+            } : void 0,
+            children: it.label
+          },
+          it.key
+        ));
         const expanded = !!open[g];
         const activeHere = inGroup.some((it) => isActive(location.pathname, location.search, it.path));
         return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "navgrp" + (expanded ? " on" : ""), children: [
@@ -5601,7 +6313,7 @@ function Shell({ children }) {
         " · ",
         tzOffsetLabel()
       ] })
-    ] }),
+    ] }) : null,
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "main", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "topbar", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { children: current.label }),
@@ -5627,6 +6339,7 @@ function Shell({ children }) {
 function AppRoutes() {
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(Routes, { children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/", element: /* @__PURE__ */ jsxRuntimeExports.jsx(Workbench, {}) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/ai", element: /* @__PURE__ */ jsxRuntimeExports.jsx(AiBoard, {}) }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/bills", element: /* @__PURE__ */ jsxRuntimeExports.jsx(Bills, {}) }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/bills/finance", element: /* @__PURE__ */ jsxRuntimeExports.jsx(FinanceBills, {}) }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/stock", element: /* @__PURE__ */ jsxRuntimeExports.jsx(Stock, {}) }),

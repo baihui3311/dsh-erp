@@ -111,13 +111,13 @@ export function DshPagination({ total, page, pages, onPage, labels }: {
   )
 }
 
-export function DshDialog({ open, title, subtitle, onClose, footer, children, wide, fill }: {
-  open: boolean; title: string; subtitle?: string; onClose: () => void; footer?: React.ReactNode; children: React.ReactNode; wide?: boolean; fill?: boolean
+export function DshDialog({ open, title, subtitle, onClose, footer, children, wide, fill, x3 }: {
+  open: boolean; title: string; subtitle?: string; onClose: () => void; footer?: React.ReactNode; children: React.ReactNode; wide?: boolean; fill?: boolean; x3?: boolean
 }) {
   if (!open) return null
   return (
     <div className="dsh-mask" onClick={onClose}>
-      <div className={`dsh-dialog ${wide ? 'w' : ''} ${fill ? 'fill' : ''}`} onClick={e => e.stopPropagation()}>
+      <div className={`dsh-dialog ${wide ? 'w' : ''} ${fill ? 'fill' : ''} ${x3 ? 'x3' : ''}`} onClick={e => e.stopPropagation()}>
         <div className="dsh-dh"><b>{title}</b>{subtitle ? <small>{subtitle}</small> : null}<button className="x" onClick={onClose}>✕</button></div>
         <div className="dsh-dbody">{children}</div>
         {footer ? <div className="dsh-dfoot">{footer}</div> : null}

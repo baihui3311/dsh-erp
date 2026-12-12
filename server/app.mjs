@@ -13,6 +13,7 @@ import { registerMasterRoutes } from './routes_master.mjs'
 import { registerBillRoutes } from './routes_bills.mjs'
 import { registerFinanceRoutes } from './routes_finance.mjs'
 import { registerReportRoutes } from './routes_reports.mjs'
+import { registerAiRoutes } from './routes_ai.mjs'
 import { xlsxBuild } from './xlsx.mjs'
 import { toIana } from './timezones.mjs'
 
@@ -151,6 +152,7 @@ export function createEngine(config = {}) {
   registerBillRoutes(on, db, engine)
   registerFinanceRoutes(on, db, engine)
   registerReportRoutes(on, db, engine)
+  registerAiRoutes(on, db, engine)
 
   function hydrateTimeZone() {
     const row = db.prepare('SELECT Value FROM Setting WHERE Key=?').get('app.displayTimeZone')
@@ -159,7 +161,7 @@ export function createEngine(config = {}) {
   }
   hydrateTimeZone()
 
-  engine.handle = function handle(method, apiPath, { headers = {}, body = null, rawBody = null, query = new URLSearchParams() } = {}) {
+  engine.handle = async function handle(method, apiPath, { headers = {}, body = null, rawBody = null, query = new URLSearchParams() } = {}) {
     const lang = String(headers['accept-language'] ?? headers['Accept-Language'] ?? 'zh-CN')
     const tid = traceId()
     try {
@@ -193,7 +195,7 @@ export function createEngine(config = {}) {
       } else if ((body === null || body === undefined) && rawBody && rawBody.length > 0 && ct.includes('application/json')) {
         try { body = JSON.parse(rawBody.toString('utf8')) } catch { body = null }
       }
-      const result = route.handler({
+      const result = await route.handler({
         q: query, query, body, params, files, user, perms, lang, headers,
         engine, db
       })

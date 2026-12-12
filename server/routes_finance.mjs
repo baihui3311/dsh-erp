@@ -156,6 +156,70 @@ export function registerFinanceRoutes(on, db, engine) {
     return { status: 201, json: finSummary(created) }
   })
 
+  on('PUT', '/finance-bills/:id(\\d+)', 'fin.create', ({ params, body, user }) => {
+    const f = db.prepare('SELECT * FROM FinanceBill WHERE Id=?').get(Number(params.id))
+    if (!f) throw fail(404, 'NOT_FOUND', '财务单据不存在', 'Finance bill not found')
+    if (f.State !== 0) throw fail(409, 'STATE_CONFLICT', '只有草稿单可以修改', 'Only draft finance bills can be edited')
+    const type = f.Type
+    if (body?.type !== undefined && Number(body.type) !== type) throw fail(422, 'VALIDATION_FAILED', '单据类型不可修改', 'Finance bill type is immutable')
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(body?.billDate ?? '')) ? String(body.billDate) : f.BillDate
+    const account = db.prepare('SELECT * FROM SettlementAccount WHERE Id=? AND IsActive=1').get(Number(body?.accountId) || 0)
+    if (!account) throw fail(422, 'VALIDATION_FAILED', '账户不存在或已停用', 'Account missing or inactive')
+    const isTransfer = type === 3
+    let partnerId = null
+    if (!isTransfer) {
+      partnerId = Number(body?.partnerId ?? 0) || null
+      if (!partnerId || !db.prepare('SELECT Id FROM Partner WHERE Id=?').get(partnerId)) {
+        throw fail(422, 'VALIDATION_FAILED', '往来单位必填', 'Partner is required')
+      }
+    }
+    let toAccountId = null
+    if (isTransfer) {
+      toAccountId = Number(body?.toAccountId ?? 0) || null
+      const toAcc = toAccountId ? db.prepare('SELECT * FROM SettlementAccount WHERE Id=? AND IsActive=1').get(toAccountId) : null
+      if (!toAcc) throw fail(422, 'VALIDATION_FAILED', '转入账户不存在或已停用', 'Target account missing or inactive')
+      if (toAcc.Id === account.Id) throw fail(422, 'VALIDATION_FAILED', '转出与转入账户不能相同', 'Accounts must differ')
+    }
+    const totalAmount = round2(Number(body?.totalAmount ?? 0))
+    if (!(totalAmount > 0)) throw fail(422, 'VALIDATION_FAILED', '合计金额必须大于 0', 'Total amount must be greater than 0')
+    let discountAmount = 0
+    if (!isTransfer) {
+      discountAmount = round2(Number(body?.discountAmount ?? 0))
+      if (discountAmount < 0) throw fail(422, 'VALIDATION_FAILED', '优惠金额不能为负', 'Discount cannot be negative')
+      if (discountAmount > totalAmount) throw fail(422, 'VALIDATION_FAILED', '优惠金额不能大于合计金额', 'Discount exceeds total')
+    }
+    const actualAmount = round2(Math.max(0, totalAmount - discountAmount))
+    const allocations = Array.isArray(body?.allocations) ? body.allocations : []
+    if (isTransfer && allocations.length > 0) throw fail(422, 'VALIDATION_FAILED', '转账单不能核销上游单据', 'Transfers cannot allocate')
+    const seen = new Set()
+    const clean = []
+    for (const a of allocations) {
+      const sourceBillId = Number(a?.sourceBillId ?? 0)
+      const amount = round2(Number(a?.amount ?? 0))
+      if (!sourceBillId) throw fail(422, 'VALIDATION_FAILED', '上游单据必填', 'Source bill required')
+      if (!(amount > 0)) throw fail(422, 'VALIDATION_FAILED', '核销金额必须大于 0', 'Allocation must be greater than 0')
+      if (seen.has(sourceBillId)) throw fail(422, 'VALIDATION_FAILED', '同一上游单据不能重复核销', 'Duplicate source bill')
+      seen.add(sourceBillId)
+      const src = db.prepare('SELECT * FROM Bill WHERE Id=?').get(sourceBillId)
+      if (!src) throw fail(422, 'VALIDATION_FAILED', '上游单据不存在', 'Source bill not found')
+      const expected = srcTypeFor(type)
+      const isReturn = src.Type === 6 || src.Type === 5
+      if (src.State !== 3 || (src.Type !== expected && !isReturn)) {
+        throw fail(422, 'VALIDATION_FAILED', '只能核销已执行且类型匹配的上游单据', 'Source must be executed with matching type')
+      }
+      if (src.PartnerId !== partnerId) throw fail(422, 'VALIDATION_FAILED', '上游单据与往来单位不一致', 'Partner mismatch')
+      clean.push({ sourceBillId, amount })
+    }
+    db.prepare('UPDATE FinanceBill SET BillDate=?, PartnerId=?, AccountId=?, ToAccountId=?, TotalAmount=?, DiscountAmount=?, ActualAmount=?, Remark=?, RowVersion=RowVersion+1 WHERE Id=?')
+      .run(date, partnerId, account.Id, toAccountId, totalAmount, discountAmount, actualAmount, body?.remark ? String(body.remark) : null, f.Id)
+    db.prepare('DELETE FROM FinanceAllocation WHERE FinanceBillId=?').run(f.Id)
+    const ins = db.prepare('INSERT INTO FinanceAllocation(FinanceBillId,SourceBillId,Amount) VALUES(?,?,?)')
+    for (const a of clean) ins.run(f.Id, a.sourceBillId, a.amount)
+    writeAudit(db, user.Id, 'finance.update', `财务单据:${f.BillNo}`, '修改草稿')
+    const after = db.prepare('SELECT * FROM FinanceBill WHERE Id=?').get(f.Id)
+    return { status: 200, json: finSummary(after) }
+  })
+
   const ACTION_CODE = { submit: 'fin.create', approve: 'fin.approve', execute: 'fin.execute', reverse: 'fin.reverse', withdraw: 'fin.create', void: 'fin.create' }
   on('POST', '/finance-bills/:id/:action', null, ctx => {
     const { params, user, lang } = ctx

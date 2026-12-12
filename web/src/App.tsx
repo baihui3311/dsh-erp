@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { BrowserRouter, HashRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
 import { LockScreen } from './views/LockScreen'
 import { Workbench } from './views/Workbench'
+import { AiBoard } from './views/AiBoard'
 import { Bills } from './views/Bills'
 import { FinanceBills } from './views/Finance'
 import { Stock } from './views/Stock'
@@ -39,6 +40,7 @@ function loadOpenGroups(): Record<string, boolean> {
 
 function navItems(t: import('./i18n').Zh): NavItem[] {
   return [
+    { group: null, label: t.nav.ai, path: '/ai', key: 'aib' },
     { group: null, label: t.nav.workbench, path: '/', key: 'workbench' },
     { group: t.nav.base, label: t.nav.materials, path: '/master/materials', key: 'materials' },
     { group: t.nav.base, label: t.nav.partners, path: '/master/partners', key: 'partners' },
@@ -86,6 +88,27 @@ function isActive(pathname: string, search: string, itemPath: string): boolean {
   return !current
 }
 
+/// 图标栏：AI 工作台
+function AiRailIcon() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+      <rect x="2" y="2" width="5" height="5" rx="1.2" /><rect x="9" y="2" width="5" height="5" rx="1.2" />
+      <rect x="2" y="9" width="5" height="5" rx="1.2" /><path d="M11.5 9.5v5M9 12h5" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+/// 图标栏：工作台（主页）
+function HomeRailIcon() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M2.5 7.5 8 2.5l5.5 5" /><path d="M4.2 7v6.3h7.6V7" />
+    </svg>
+  )
+}
+
+const MENU_OPEN_KEY = 'jxc.menu.open'
+
 function Shell({ children }: { children: React.ReactNode }) {
   const { lock, saveSettings, settings } = useSession()
   const { lang, setLang, t } = useI18n()
@@ -93,11 +116,14 @@ function Shell({ children }: { children: React.ReactNode }) {
   const items = navItems(t)
   const groups: (string | null)[] = []
   for (const it of items) if (!groups.includes(it.group)) groups.push(it.group)
-  const current = items.filter(x => x.path !== '/').find(x => isActive(location.pathname, location.search, x.path)) ?? items[0]
+  const current = items.filter(x => x.path !== '/').find(x => isActive(location.pathname, location.search, x.path)) ?? items.find(x => x.path === '/') ?? items[0]
   const grpKind: Record<string, GroupKind> = {
     [t.nav.base]: 'base', [t.nav.biz]: 'biz', [t.nav.reports]: 'reports', [t.nav.system]: 'system'
   }
   const [open, setOpen] = useState<Record<string, boolean>>(loadOpenGroups)
+  // 左侧菜单默认隐藏，仅 LOGO 切换
+  const [menuOpen, setMenuOpen] = useState(() => { try { return localStorage.getItem(MENU_OPEN_KEY) === '1' } catch { return false } })
+  const toggleMenu = () => setMenuOpen(o => { try { localStorage.setItem(MENU_OPEN_KEY, o ? '0' : '1') } catch { /* 忽略 */ } return !o })
 
   useEffect(() => {
     try { localStorage.setItem(NAV_OPEN_KEY, JSON.stringify(open)) } catch { /* 隐私模式下忽略 */ }
@@ -111,12 +137,24 @@ function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="shell">
-      <aside className="side">
+      <aside className="rail">
+        <button type="button" className="rail-logo" title={menuOpen ? (lang === 'zh-CN' ? '收起菜单' : 'Collapse menu') : (lang === 'zh-CN' ? '展开菜单' : 'Expand menu')} onClick={toggleMenu}>M10</button>
+        <Link to="/ai" className={'rail-item' + (current.key === 'aib' ? ' on' : '')} title={t.nav.ai}
+          onClick={() => { try { window.dispatchEvent(new CustomEvent('m10.ai.reset')) } catch { /* 忽略 */ } }}><AiRailIcon /></Link>
+        <Link to="/" className={'rail-item' + (current.key === 'workbench' ? ' on' : '')} title={t.nav.workbench}><HomeRailIcon /></Link>
+        <Link to="/master/materials" className={'rail-item' + (location.pathname.startsWith('/master') ? ' on' : '')} title={t.nav.base}><GrpIcon kind="base" /></Link>
+        <Link to="/bills" className={'rail-item' + ((location.pathname.startsWith('/bills') || location.pathname.startsWith('/stock')) ? ' on' : '')} title={t.nav.biz}><GrpIcon kind="biz" /></Link>
+        <Link to="/reports/dashboard" className={'rail-item' + (location.pathname.startsWith('/reports') ? ' on' : '')} title={t.nav.reports}><GrpIcon kind="reports" /></Link>
+        <Link to="/system/settings" className={'rail-item' + (location.pathname.startsWith('/system') ? ' on' : '')} title={t.nav.system}><GrpIcon kind="system" /></Link>
+        <div style={{ flex: 1 }} />
+      </aside>
+      {menuOpen ? <aside className="side">
         <div className="brand"><div className="mark">M10</div><div><b>M10 ERP</b><small>{lang === 'zh-CN' ? '进销存' : 'Inventory'}</small></div></div>
         {groups.map(g => {
           const inGroup = items.filter(x => x.group === g)
           if (g === null) return inGroup.map(it => (
-            <Link key={it.key} to={it.path} className={isActive(location.pathname, location.search, it.path) ? 'on' : ''}>{it.label}</Link>
+            <Link key={it.key} to={it.path} className={isActive(location.pathname, location.search, it.path) ? 'on' : ''}
+              onClick={it.key === 'aib' ? () => { try { window.dispatchEvent(new CustomEvent('m10.ai.reset')) } catch { /* 忽略 */ } } : undefined}>{it.label}</Link>
           ))
           const expanded = !!open[g]
           const activeHere = inGroup.some(it => isActive(location.pathname, location.search, it.path))
@@ -139,7 +177,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         <div className="side-foot">
           {settings.displayTimeZone || systemTzId()} · {tzOffsetLabel()}
         </div>
-      </aside>
+      </aside> : null}
       <div className="main">
         <div className="topbar">
           <h1>{current.label}</h1>
@@ -166,6 +204,7 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<Workbench />} />
+      <Route path="/ai" element={<AiBoard />} />
       <Route path="/bills" element={<Bills />} />
       <Route path="/bills/finance" element={<FinanceBills />} />
       <Route path="/stock" element={<Stock />} />

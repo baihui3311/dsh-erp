@@ -21,9 +21,9 @@ async function selfcheck() {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-erp-check-'))
   const engine = createEngine({ dataDir })
   try {
-    const call = (method, p, body, token, files) => {
+    const call = async (method, p, body, token, files) => {
       const [pathOnly, queryText] = p.split('?')
-      return engine.handle(method, pathOnly, {
+      return await engine.handle(method, pathOnly, {
         headers: {
           'content-type': body !== undefined && body !== null && !files ? 'application/json' : (files ? 'multipart/form-data; boundary=X' : ''),
           authorization: token ? `Bearer ${token}` : ''
@@ -32,44 +32,44 @@ async function selfcheck() {
         query: new URLSearchParams(queryText ?? '')
       })
     }
-    const unlock = call('POST', '/session/unlock', { passcode: '' })
+    const unlock = await call('POST', '/session/unlock', { passcode: '' })
     check('解锁获取令牌', unlock.status === 200 && !!unlock.json?.token)
     const token = unlock.json.token
 
-    const opening = call('GET', '/opening', undefined, token)
+    const opening = await call('GET', '/opening', undefined, token)
     check('期初接口就绪', opening.status === 200 && Array.isArray(opening.json?.stocks))
 
-    const mats = call('GET', '/materials?size=1', undefined, token)
+    const mats = await call('GET', '/materials?size=1', undefined, token)
     const mat = mats.json.items[0]
     check('种子物料存在', !!mat, JSON.stringify(mats.json).slice(0, 80))
-    const whs = call('GET', '/warehouses', undefined, token)
+    const whs = await call('GET', '/warehouses', undefined, token)
     const wh = whs.json.items[0]
-    const partners = call('GET', '/partners?size=200', undefined, token)
+    const partners = await call('GET', '/partners?size=200', undefined, token)
     const supplier = partners.json.items.find(p => p.type === 1 || p.type === 3) ?? partners.json.items[0]
 
-    const created = call('POST', '/bills', {
+    const created = await call('POST', '/bills', {
       type: 1, billDate: new Date().toISOString().slice(0, 10), warehouseId: wh.id, partnerId: supplier?.id ?? null,
       lines: [{ materialId: mat.id, qty: 10, price: 5, batchNo: 'B1' }]
     }, token)
     check('建采购入库单(草稿)', created.status === 201 && created.json?.state === 0, JSON.stringify(created.json ?? created).slice(0, 120))
     const id = created.json.id
-    check('提交', call('POST', `/bills/${id}/submit`, undefined, token).status === 200)
-    check('审核', call('POST', `/bills/${id}/approve`, undefined, token).status === 200)
-    const exec = call('POST', `/bills/${id}/execute`, undefined, token)
+    check('提交', (await call('POST', `/bills/${id}/submit`, undefined, token)).status === 200)
+    check('审核', (await call('POST', `/bills/${id}/approve`, undefined, token)).status === 200)
+    const exec = await call('POST', `/bills/${id}/execute`, undefined, token)
     check('执行入账', exec.status === 200 && exec.json?.state === 3, JSON.stringify(exec.json ?? exec).slice(0, 160))
 
-    const bal = call('GET', `/stock/balances?warehouseId=${wh.id}&keyword=${encodeURIComponent(mat.code)}`, undefined, token)
+    const bal = await call('GET', `/stock/balances?warehouseId=${wh.id}&keyword=${encodeURIComponent(mat.code)}`, undefined, token)
     check('结存=入库数量', bal.json.items?.[0] && Number(bal.json.items[0].qty) === 10, JSON.stringify(bal.json).slice(0, 120))
-    const ledger = call('GET', '/stock/ledger?take=5', undefined, token)
+    const ledger = await call('GET', '/stock/ledger?take=5', undefined, token)
     check('流水已生成', Array.isArray(ledger.json) && ledger.json.length >= 1)
-    const summary = call('GET', '/reports/inventory-summary', undefined, token)
+    const summary = await call('GET', '/reports/inventory-summary', undefined, token)
     check('R02 报表渲染', summary.status === 200 && Array.isArray(summary.json.rows))
-    const xlsx = call('GET', '/reports/inventory-summary?format=xlsx', undefined, token)
+    const xlsx = await call('GET', '/reports/inventory-summary?format=xlsx', undefined, token)
     check('R02 xlsx 导出', xlsx.status === 200 && Buffer.isBuffer(xlsx.raw) && xlsx.raw.length > 500)
 
-    const rev = call('POST', `/bills/${id}/reverse`, undefined, token)
+    const rev = await call('POST', `/bills/${id}/reverse`, undefined, token)
     check('反审核冲回', rev.status === 200 && rev.json?.state === 2, JSON.stringify(rev.json ?? rev).slice(0, 160))
-    const bal2 = call('GET', `/stock/balances?warehouseId=${wh.id}&keyword=${encodeURIComponent(mat.code)}`, undefined, token)
+    const bal2 = await call('GET', `/stock/balances?warehouseId=${wh.id}&keyword=${encodeURIComponent(mat.code)}`, undefined, token)
     const qtyAfter = bal2.json.items?.[0] ? Number(bal2.json.items[0].qty) : null
     check('冲回后结存归零', qtyAfter === 0 || qtyAfter === null, `qty=${qtyAfter}`)
   } finally {
@@ -169,7 +169,7 @@ window.__ModuleLoader__ = {
       if (url.pathname === '/vendor/react-dom.js') return send(200, await readFile(reactDomPkg), 'text/javascript')
       if (url.pathname.startsWith('/dsh-erp/api/')) {
         const rawBody = ['POST', 'PUT', 'DELETE'].includes(req.method) ? await readBody(req) : null
-        const r = engine.handle(req.method, url.pathname.slice('/dsh-erp/api/v1'.length) || '/', {
+        const r = await engine.handle(req.method, url.pathname.slice('/dsh-erp/api/v1'.length) || '/', {
           headers: req.headers, body: null, rawBody, query: url.searchParams
         })
         res.writeHead(r.status, {

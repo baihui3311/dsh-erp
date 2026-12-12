@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError, asList, http, qs } from '../api'
 import { useI18n } from '../i18n'
 import { fmtDateTime } from '../tz'
@@ -43,6 +43,7 @@ export function FinanceBills() {
   const pageSize = 15
   const [creating, setCreating] = useState(false)
   const [detailId, setDetailId] = useState<number | null>(null)
+  const [editingId, setEditingId] = useState<number | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -111,12 +112,13 @@ export function FinanceBills() {
       )}
 
       {creating ? <FinanceCreate onClose={() => { setCreating(false); void load() }} /> : null}
-      {detailId ? <FinanceDetail id={detailId} onClose={() => { setDetailId(null); void load() }} /> : null}
+      {editingId ? <FinanceCreate editId={editingId} onClose={() => setEditingId(null)} onSaved={eid => { setEditingId(null); setDetailId(eid); void load() }} /> : null}
+      {detailId ? <FinanceDetail id={detailId} onClose={() => { setDetailId(null); void load() }} onEdit={fid => { setDetailId(null); setEditingId(fid) }} /> : null}
     </DshPage>
   )
 }
 
-function FinanceCreate({ onClose }: { onClose: () => void }) {
+function FinanceCreate({ editId, onClose, onSaved }: { editId?: number; onClose: () => void; onSaved?: (id: number) => void }) {
   const { t } = useI18n()
   const [type, setType] = useState(1)
   const [form, setForm] = useState({ partnerId: 0, accountId: 0, toAccountId: 0, totalAmount: '', discountAmount: '0', remark: '' })
@@ -126,42 +128,59 @@ function FinanceCreate({ onClose }: { onClose: () => void }) {
   const [allocAmt, setAllocAmt] = useState<Record<number, string>>({})
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const billAllocsRef = useRef<{ sourceBillId: number; sourceBillNo: string | null; amount: string }[]>([])
 
   const isTransfer = type === 3
   const actual = Math.max(0, Number(form.totalAmount || 0) - Number(form.discountAmount || 0))
 
   useEffect(() => {
     void (async () => {
-      const [p, a] = await Promise.all([
+      const [p, a, bill] = await Promise.all([
         http.get<{ items: { id: number; name: string; type: number }[] }>('/partners?size=200'),
-        http.get<{ items: { id: number; name: string }[] }>('/accounts')
+        http.get<{ items: { id: number; name: string }[] }>('/accounts'),
+        editId ? http.get<FinDetail>(`/finance-bills/${editId}`) : Promise.resolve(null)
       ])
       setPartners(asList(p))
       setAccounts(asList(a))
-      setForm(f => ({ ...f, accountId: asList(a)[0]?.id ?? 0 }))
+      if (bill) {
+        setType(bill.type)
+        setForm({ partnerId: bill.partnerId ?? 0, accountId: bill.accountId ?? 0, toAccountId: bill.toAccountId ?? 0, totalAmount: String(bill.totalAmount ?? ''), discountAmount: String(bill.discountAmount ?? '0'), remark: bill.remark ?? '' })
+        billAllocsRef.current = bill.allocations ?? []
+      } else {
+        setForm(f => ({ ...f, accountId: asList(a)[0]?.id ?? 0 }))
+      }
     })()
   }, [])
 
   useEffect(() => {
+    if (editId) return
     setAllocs([]); setAllocAmt({})
     if (isTransfer || !form.partnerId) return
     void http.get<OpenBill[]>(`/finance-bills/open-bills${qs({ type, partnerId: form.partnerId })}`)
       .then(setAllocs).catch(() => {})
-  }, [isTransfer, type, form.partnerId])
+  }, [editId, isTransfer, type, form.partnerId])
 
   async function submit() {
-    const allocations = allocs
-      .map(b => ({ sourceBillId: b.id, amount: Number(allocAmt[b.id] || 0) })).filter(a => a.amount !== 0)
-      .filter(x => x.amount > 0)
     setBusy(true); setError('')
     try {
-      await http.post('/finance-bills', {
+      const payload = {
         type, partnerId: isTransfer ? null : form.partnerId || null,
         accountId: form.accountId, toAccountId: isTransfer ? form.toAccountId || null : null,
         totalAmount: form.totalAmount || '0', discountAmount: form.discountAmount || '0',
         remark: form.remark || null,
-        allocations: allocations.map(a => ({ sourceBillId: a.sourceBillId, amount: String(a.amount) }))
-      })
+        allocations: editId
+          ? billAllocsRef.current.map(a => ({ sourceBillId: a.sourceBillId, amount: a.amount }))
+          : allocs
+            .map(b => ({ sourceBillId: b.id, amount: Number(allocAmt[b.id] || 0) })).filter(a => a.amount !== 0)
+            .filter(x => x.amount > 0)
+            .map(a => ({ sourceBillId: a.sourceBillId, amount: String(a.amount) }))
+      }
+      if (editId) {
+        await http.putVoid(`/finance-bills/${editId}`, payload)
+        onSaved?.(editId)
+        return
+      }
+      await http.post('/finance-bills', payload)
       onClose()
     } catch (e) { setError(e instanceof ApiError ? e.message : '保存失败') } finally { setBusy(false) }
   }
@@ -169,13 +188,19 @@ function FinanceCreate({ onClose }: { onClose: () => void }) {
   const partnerType = type === 1 ? 2 : 1
 
   return (
-    <DshDialog open fill title={t.finance.newDoc} subtitle="收款 / 付款 / 账户转账" onClose={onClose}
-      footer={<><DshButton onClick={onClose}>{t.common.close}</DshButton><DshButton variant="primary" disabled={busy} onClick={() => void submit()}>{t.finance.saveApprove}</DshButton></>}>
+    <DshDialog open fill title={editId ? t.common.edit + ' ' + t.finance.title : t.finance.newDoc} subtitle={editId ? '草稿' : '收款 / 付款 / 账户转账'} onClose={onClose}
+      footer={<><DshButton onClick={onClose}>{t.common.close}</DshButton><DshButton variant="primary" disabled={busy} onClick={() => void submit()}>{editId ? t.common.save : t.finance.saveApprove}</DshButton></>}>
       {error ? <DshBanner tone="r">{error}</DshBanner> : null}
-      <div className="dsh-filters" style={{ marginBottom: 12 }}>
-        <DshSegmented value={String(type)} onChange={v => setType(Number(v))}
-          options={[{ value: '1', label: t.finance.tabs.receipt }, { value: '2', label: t.finance.tabs.payment }, { value: '3', label: t.finance.tabs.transfer }]} />
-      </div>
+      {editId ? (
+        <div className="dsh-filters" style={{ marginBottom: 12 }}>
+          <DshStatusTag tone="n">{type === 1 ? '收款' : type === 2 ? '付款' : '转账'} · 类型不可修改</DshStatusTag>
+        </div>
+      ) : (
+        <div className="dsh-filters" style={{ marginBottom: 12 }}>
+          <DshSegmented value={String(type)} onChange={v => setType(Number(v))}
+            options={[{ value: '1', label: t.finance.tabs.receipt }, { value: '2', label: t.finance.tabs.payment }, { value: '3', label: t.finance.tabs.transfer }]} />
+        </div>
+      )}
       <div className="dsh-grid">
         {!isTransfer ? <DshField label={type === 1 ? t.finance.partner : '供应商'} required>
           <DshSelect value={String(form.partnerId)} onChange={v => setForm(f => ({ ...f, partnerId: Number(v) }))}
@@ -194,7 +219,24 @@ function FinanceCreate({ onClose }: { onClose: () => void }) {
         {!isTransfer ? <DshField label={t.finance.actual}><span className="num" style={{ fontSize: 16 }}>{actual.toFixed(2)}</span></DshField> : null}
         <DshField label={t.bill.remark}><DshInput value={form.remark} onChange={v => setForm(f => ({ ...f, remark: v }))} /></DshField>
       </div>
-      {!isTransfer ? (
+      {editId ? (
+        billAllocsRef.current.length > 0 ? (
+          <>
+            <div style={{ fontSize: 13, color: 'var(--fde-color-text-2)', margin: '4px 0 6px' }}>{t.finance.alloc}（草稿核销随单保留）</div>
+            <table className="dsh-tbl">
+              <thead><tr><th>源单号</th><th className="num">本次核销</th></tr></thead>
+              <tbody>
+                {billAllocsRef.current.map(a => (
+                  <tr key={a.sourceBillId}>
+                    <td className="mono">{a.sourceBillNo ?? a.sourceBillId}</td>
+                    <td className="num">{a.amount}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        ) : null
+      ) : !isTransfer ? (
         <>
           <div style={{ fontSize: 13, color: 'var(--fde-color-text-2)', margin: '4px 0 6px' }}>{t.finance.alloc}</div>
           <table className="dsh-tbl">
@@ -218,11 +260,13 @@ function FinanceCreate({ onClose }: { onClose: () => void }) {
   )
 }
 
-function FinanceDetail({ id, onClose }: { id: number; onClose: () => void }) {
-  const { t } = useI18n()
+function FinanceDetail({ id, onClose, onEdit }: { id: number; onClose: () => void; onEdit?: (id: number) => void }) {
+  const { t, lang } = useI18n()
+  const zh = lang === 'zh-CN'
   const [bill, setBill] = useState<FinDetail | null>(null)
   const [error, setError] = useState('')
-  const [confirming, setConfirming] = useState(false)
+  const [confirming, setConfirming] = useState<string | null>(null)
+  const [delHint, setDelHint] = useState('')
   const [print3Open, setPrint3Open] = useState(false)
 
   useEffect(() => {
@@ -240,13 +284,14 @@ function FinanceDetail({ id, onClose }: { id: number; onClose: () => void }) {
   useEffect(() => { void load() }, [load])
 
   async function act(action: string) {
-    if (action === 'reverse' && !confirming) { setConfirming(true); return }
+    if ((action === 'reverse' || action === 'void') && confirming !== action) { setConfirming(action); return }
     setBusyAction(true); setError('')
+    setDelHint('')
     try {
       await http.postVoid(`/finance-bills/${id}/${action}`)
-      setConfirming(false)
+      setConfirming(null)
       await load()
-    } catch (e) { setError(e instanceof ApiError ? e.message : '操作失败'); setConfirming(false) } finally { setBusyAction(false) }
+    } catch (e) { setError(e instanceof ApiError ? e.message : '操作失败'); setConfirming(null) } finally { setBusyAction(false) }
   }
   const [busyAction, setBusyAction] = useState(false)
 
@@ -257,13 +302,27 @@ function FinanceDetail({ id, onClose }: { id: number; onClose: () => void }) {
     <DshDrawer open title={bill.billNo} subtitle={`${bill.billDate}`} onClose={onClose}
       footer={<>
         <DshButton onClick={onClose}>{t.common.close}</DshButton>
+        {bill.state === 0 ? <DshButton onClick={() => { onEdit?.(bill.id); onClose() }}>{zh ? '编辑' : 'Edit'}</DshButton> : null}
         {bill.state === 0 ? <DshButton onClick={() => void act('submit')}>{t.bill.submit}</DshButton> : null}
+        {bill.state === 0 ? <DshButton variant={confirming === 'void' ? 'danger' : 'ghost'} onClick={() => void act('void')}>{confirming === 'void' ? t.bill.confirmVoid : t.bill.voidDoc}</DshButton> : null}
         {bill.state === 1 ? <DshButton onClick={() => void act('approve')}>{t.bill.approve}</DshButton> : null}
+        {bill.state === 1 ? <DshButton variant={confirming === 'void' ? 'danger' : 'ghost'} onClick={() => void act('void')}>{confirming === 'void' ? t.bill.confirmVoid : t.bill.voidDoc}</DshButton> : null}
         {bill.state === 2 ? <DshButton variant="primary" onClick={() => void act('execute')}>{t.finance.exec}</DshButton> : null}
-        {bill.state === 3 ? <DshButton variant={confirming ? 'danger' : 'ghost'} onClick={() => void act('reverse')}>{confirming ? t.finance.reversed + ' — 确认' : t.bill.reverse}</DshButton> : null}
+        {bill.state === 2 ? <DshButton onClick={() => void act('unapprove')}>{zh ? '反审核' : 'Un-approve'}</DshButton> : null}
+        {bill.state === 3 ? <DshButton variant={confirming === 'reverse' ? 'danger' : 'ghost'} onClick={() => void act('reverse')}>{confirming === 'reverse' ? t.finance.reversed + ' — 确认' : t.bill.reverse}</DshButton> : null}
         {bill.state === 3 ? <DshButton onClick={() => setPrint3Open(true)}>{t.bill.print3}</DshButton> : null}
+        <DshButton variant="danger" onClick={() => setDelHint(
+          bill.state === 0 || bill.state === 1
+            ? (zh ? '财务单据不可直接删除：草稿 / 已提交请使用「作废」保留留痕，草稿修改请用「编辑」。' : 'Finance bills cannot be deleted; use Void.')
+            : bill.state === 2
+              ? (zh ? '财务单据不可删除：已审核单据请先「反审核」。' : 'Un-approve first.')
+              : bill.state === 3
+                ? (zh ? '财务单据不可删除：已执行单据请先「冲回」。' : 'Reverse first.')
+                : (zh ? '该单据已作废。' : 'Already voided.')
+        )}>{zh ? '删除' : 'Delete'}</DshButton>
       </>}>
       {error ? <DshBanner tone="r">{error}</DshBanner> : null}
+      {delHint ? <DshBanner tone="w">{delHint}</DshBanner> : null}
       <div className="dsh-grid">
         <DshField label={t.bill.type}><span>{bill.type === 1 ? '收款' : bill.type === 2 ? '付款' : '转账'}</span></DshField>
         <DshField label={t.bill.state}><DshStatusTag tone={s.tone}>{t.bill.states[s.label as keyof typeof t.bill.states]}</DshStatusTag></DshField>

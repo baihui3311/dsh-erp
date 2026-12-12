@@ -23,7 +23,7 @@ async function call(method, p, body, tok) {
     rawBody = Buffer.from(JSON.stringify(body), 'utf8')
   }
   if (tok) headers.Authorization = 'Bearer ' + tok
-  const r = engine.handle(method, pathOnly, {
+  const r = await engine.handle(method, pathOnly, {
     headers, body: null, rawBody,
     query: new URLSearchParams(queryText ?? '')
   })

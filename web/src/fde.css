@@ -122,6 +122,8 @@ body{background:var(--fde-color-bg);color:var(--fde-color-text);font-family:var(
 .dsh-mask{position:fixed;inset:0;background:rgba(15,17,21,.32);z-index:80;display:flex;align-items:center;justify-content:center}
 .dsh-mask.right{justify-content:flex-end;align-items:stretch}
 .dsh-dialog{background:var(--fde-color-surface);border-radius:var(--fde-radius-sm);box-shadow:var(--fde-shadow);width:520px;max-width:92vw;max-height:86vh;display:flex;flex-direction:column;overflow:hidden}
+.dsh-dialog.x3{width:min(1040px,92vw);height:min(960px,86vh)}
+.dsh-dialog.x3 .dsh-dbody{flex:1;overflow:auto}
 .dsh-dialog.fill{width:calc(100vw - 252px);max-width:none;height:calc(100vh - 132px);margin-left:60px}
 .dsh-dialog.fill .dsh-dbody{flex:1;overflow:auto}
 .dsh-dialog.w{width:720px}
@@ -202,3 +204,52 @@ body{background:var(--fde-color-bg);color:var(--fde-color-text);font-family:var(
 
 /* toast */
 .toast{background:var(--fde-color-ink);color:#fff;font-size:13px;padding:10px 16px;border-radius:var(--fde-radius-xs);box-shadow:var(--fde-shadow);max-width:420px}
+
+/* 图标栏（仿 M10 AI 刀具管理）：默认隐藏菜单，LOGO 切换 */
+.rail{width:54px;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0;background:var(--fde-color-surface);border-right:1px solid var(--fde-color-line)}
+.rail-logo{width:30px;height:30px;border-radius:8px;background:var(--fde-color-ink);color:#fff;border:0;cursor:pointer;font-size:11px;font-weight:700;display:grid;place-items:center;letter-spacing:.02em;margin-bottom:6px}
+.rail-item{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--fde-color-text-2);text-decoration:none}
+.rail-item:hover{background:rgba(126,134,142,.12);color:var(--fde-color-text)}
+.rail-item.on{background:var(--fde-color-ink);color:#fff}
+
+/* AI 工作台板 */
+.ai-card{background:var(--fde-color-surface);border:1px solid var(--fde-color-line);border-radius:var(--fde-radius);padding:26px;margin-bottom:16px;text-align:center}
+.ai-greet{font-size:26px;font-weight:700;margin:4px 0 4px}
+.ai-sub{color:var(--fde-color-text-3);font-size:13px;margin:0 0 18px}
+.ai-box{max-width:680px;margin:0 auto;text-align:left;position:relative}
+.ai-input{width:100%;box-sizing:border-box;height:64px;border:1px solid var(--fde-color-line);border-radius:12px;padding:14px;font-size:14px;font-family:inherit;outline:none;background:var(--fde-color-surface);color:var(--fde-color-text)}
+.ai-input:focus{border-color:var(--fde-color-primary)}
+.ai-matches{position:absolute;top:100%;left:0;right:0;margin-top:8px;border:1px solid var(--fde-color-line);border-radius:10px;overflow:hidden;background:var(--fde-color-surface);box-shadow:var(--fde-shadow);z-index:5}
+.ai-match{display:flex;justify-content:space-between;gap:10px;width:100%;padding:9px 12px;border:0;background:none;cursor:pointer;font-size:13.5px;color:var(--fde-color-text);text-align:left}
+.ai-match:hover{background:var(--fde-color-primary-soft)}
+.ai-match small{color:var(--fde-color-text-3)}
+.ai-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.ai-chip{border:1px solid var(--fde-color-line);background:var(--fde-color-surface);border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;color:var(--fde-color-text)}
+.ai-chip:hover{border-color:var(--fde-color-primary);color:var(--fde-color-primary)}
+.ai-overview{border:1px solid var(--fde-color-line);border-radius:var(--fde-radius);background:var(--fde-color-surface);padding:6px 10px}
+
+/* 历史对话下拉（右上角，浮层不挤压布局） */
+.ai-hist{position:absolute;top:calc(100% + 8px);right:0;width:360px;max-height:360px;overflow:auto;background:var(--fde-color-surface);border:1px solid var(--fde-color-line);border-radius:12px;box-shadow:var(--fde-shadow);z-index:8;text-align:left}
+.ai-hist-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--fde-color-line);font-size:12.5px;font-weight:600;color:var(--fde-color-text-2)}
+.ai-hist-clear{border:0;background:none;cursor:pointer;font-size:12px;color:var(--fde-color-primary)}
+.ai-hist-empty{padding:18px 14px;font-size:13px;color:var(--fde-color-text-3);text-align:center}
+.ai-hist-item{display:flex;flex-direction:column;gap:2px;width:100%;padding:10px 14px;border:0;border-bottom:1px solid var(--fde-color-line);background:none;cursor:pointer;text-align:left}
+.ai-hist-item:last-child{border-bottom:0}
+.ai-hist-item:hover{background:var(--fde-color-primary-soft)}
+.ai-hist-q{font-size:13.5px;color:var(--fde-color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-hist-item small{font-size:12px;color:var(--fde-color-text-3)}
+
+/* 历史对话弹窗列表 */
+.ai-hist-list{max-height:340px;overflow:auto;border:1px solid var(--fde-color-line);border-radius:10px}
+
+/* AI 对话任务界面（参考 DSH 会话页） */
+.ai-thread{display:flex;flex-direction:column;gap:14px}
+.ai-u{display:flex;justify-content:flex-end}
+.ai-u .bubble{max-width:70%;background:var(--fde-color-primary-soft);border:1px solid rgba(47,111,237,.25);border-radius:12px;padding:10px 14px;font-size:14px;white-space:pre-wrap}
+.ai-a{display:flex;gap:10px;align-items:flex-start}
+.ai-a .mark{flex:none;width:30px;height:30px;border-radius:8px;background:var(--fde-color-ink);color:#fff;display:grid;place-items:center;font-size:10px;font-weight:700}
+.ai-a .card{flex:1;min-width:0;background:var(--fde-color-surface);border:1px solid var(--fde-color-line);border-radius:12px;padding:12px 14px}
+.ai-stage{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--fde-color-text-2);padding:3px 0}
+.ai-meta{font-size:12px;color:var(--fde-color-text-3);margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ai-follow{position:sticky;bottom:0;background:var(--fde-color-surface);border:1px solid var(--fde-color-line);border-radius:12px;padding:10px 12px;display:flex;gap:10px;margin-top:14px}
+.ai-sql{background:var(--fde-color-ink);color:#dde6f5;border-radius:8px;padding:10px;font-size:12.5px;overflow:auto;max-height:200px;white-space:pre-wrap;margin:8px 0 0}

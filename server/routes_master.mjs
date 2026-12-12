@@ -593,6 +593,18 @@ export function registerMasterRoutes(on, db, engine) {
     })
   }
 
+  on('DELETE', '/accounts/:id(\\d+)', 'm06.edit', ({ params, user }) => {
+    const row = db.prepare('SELECT * FROM SettlementAccount WHERE Id=?').get(Number(params.id))
+    if (!row) throw fail(404, 'NOT_FOUND', '账户不存在', 'Account not found')
+    ensureNotApproved(row, '账户', 'Account')
+    if (row.IsDefault) throw fail(409, 'ENTITY_IN_USE', '默认账户不能删除，请先将其他账户设为默认', 'Default account cannot be deleted')
+    const used = db.prepare('SELECT COUNT(*) n FROM FinanceBill WHERE AccountId=? OR ToAccountId=?').get(row.Id, row.Id).n
+    if (used > 0) throw fail(409, 'ENTITY_IN_USE', '账户已被财务单据引用，不能删除', 'Account in use; cannot delete')
+    db.prepare('UPDATE SettlementAccount SET IsActive=0, RowVersion=RowVersion+1 WHERE Id=?').run(row.Id)
+    writeAudit(db, user.Id, 'account.delete', `账户:${row.Code}`, row.Name)
+    return { status: 204, json: null }
+  })
+
   on('GET', '/accounts/export', 'm06.export', () => {
     const rows = db.prepare('SELECT * FROM SettlementAccount ORDER BY IsDefault DESC, Code').all()
     const sheet = [['编码', '名称', '类别', '期初余额', '当前余额', '默认', '状态']]
@@ -785,6 +797,15 @@ export function registerMasterRoutes(on, db, engine) {
     })
   }
 
+  on('DELETE', '/staff/:id(\\d+)', 'm07.edit', ({ params, user }) => {
+    const row = db.prepare('SELECT * FROM Staff WHERE Id=?').get(Number(params.id))
+    if (!row) throw fail(404, 'NOT_FOUND', '经手人不存在', 'Staff not found')
+    ensureNotApproved(row, '经手人', 'Staff')
+    db.prepare('UPDATE Staff SET IsActive=0, LeftAt=? WHERE Id=?').run(todayInTz(tzOf()), row.Id)
+    writeAudit(db, user.Id, 'staff.delete', `经手人:${row.Code}`, row.Name)
+    return { status: 204, json: null }
+  })
+
   on('GET', '/staff/export', 'm07.export', () => {
     const rows = db.prepare('SELECT * FROM Staff ORDER BY Code').all()
     const sheet = [['工号', '姓名', '电话', '状态']]
@@ -819,11 +840,51 @@ export function registerMasterRoutes(on, db, engine) {
 
   // ---------------- 部门 / 物料分类 / 数据字典 ----------------
   on('GET', '/departments', 'g01.view', () => {
-    return { status: 200, json: db.prepare('SELECT Id, Code, Name, ParentId, Path, Level FROM Department WHERE IsActive=1 ORDER BY Code').all() }
+    return { status: 200, json: db.prepare('SELECT Id, Code, Name, ParentId, Path, Level FROM Department WHERE IsActive=1 ORDER BY Code').all()
+      .map(d => ({ id: d.Id, code: d.Code, name: d.Name, parentId: d.ParentId, path: d.Path, level: d.Level })) }
   })
 
   on('GET', '/material-categories', 'm01.view', () => {
-    return { status: 200, json: db.prepare('SELECT Id, Code, Name, ParentId, Level, Sort FROM MaterialCategory WHERE IsActive=1 ORDER BY Sort, Code').all() }
+    return { status: 200, json: db.prepare('SELECT Id, Code, Name, ParentId, Level, Sort FROM MaterialCategory WHERE IsActive=1 ORDER BY Sort, Code').all()
+      .map(c => ({ id: c.Id, code: c.Code, name: c.Name, parentId: c.ParentId, level: c.Level, sort: c.Sort })) }
+  })
+
+  on('POST', '/material-categories', 'm09.edit', ({ body }) => {
+    const code = String(body?.code ?? '').trim().toUpperCase()
+    const name = String(body?.name ?? '').trim()
+    if (!code || !name) throw fail(422, 'VALIDATION_FAILED', '编码与名称不能为空', 'Code and name are required')
+    if (db.prepare('SELECT Id FROM MaterialCategory WHERE Code=?').get(code)) {
+      throw fail(409, 'DUPLICATE_CODE', '分类编码已存在', 'Category code already exists')
+    }
+    const sort = Math.round(Number(body?.sort ?? 0) || 0)
+    const info = db.prepare('INSERT INTO MaterialCategory(Code,Name,ParentId,Path,Level,Sort,IsActive) VALUES(?,?,NULL,?,1,?,1)')
+      .run(code, name, '/', sort)
+    const id = Number(info.lastInsertRowid)
+    db.prepare('UPDATE MaterialCategory SET Path=? WHERE Id=?').run('/' + id + '/', id)
+    return { status: 201, json: { id } }
+  })
+
+  on('PUT', '/material-categories/:id(\\d+)', 'm09.edit', ({ params, body }) => {
+    const row = db.prepare('SELECT * FROM MaterialCategory WHERE Id=?').get(Number(params.id))
+    if (!row) throw fail(404, 'NOT_FOUND', '分类不存在', 'Category not found')
+    const code = String(body?.code ?? row.Code).trim().toUpperCase()
+    const name = String(body?.name ?? '').trim()
+    if (!code || !name) throw fail(422, 'VALIDATION_FAILED', '编码与名称不能为空', 'Code and name are required')
+    const dup = db.prepare('SELECT Id FROM MaterialCategory WHERE Code=? AND Id<>?').get(code, row.Id)
+    if (dup) throw fail(409, 'DUPLICATE_CODE', '分类编码已存在', 'Category code already exists')
+    db.prepare('UPDATE MaterialCategory SET Code=?, Name=?, Sort=? WHERE Id=?')
+      .run(code, name, Math.round(Number(body?.sort ?? row.Sort) || 0), row.Id)
+    return { status: 204, json: null }
+  })
+
+  on('DELETE', '/material-categories/:id(\\d+)', 'm09.edit', ({ params, user }) => {
+    const row = db.prepare('SELECT * FROM MaterialCategory WHERE Id=?').get(Number(params.id))
+    if (!row) throw fail(404, 'NOT_FOUND', '分类不存在', 'Category not found')
+    const used = db.prepare('SELECT COUNT(*) n FROM Material WHERE CategoryId=?').get(row.Id).n
+    if (used > 0) throw fail(409, 'ENTITY_IN_USE', '分类已被物料引用，不能删除', 'Category in use; cannot delete')
+    db.prepare('UPDATE MaterialCategory SET IsActive=0 WHERE Id=?').run(row.Id)
+    writeAudit(db, user.Id, 'category.delete', `分类:${row.Code}`, row.Name)
+    return { status: 204, json: null }
   })
 
   on('GET', '/dicts', 'm09.view', () => {
@@ -838,7 +899,7 @@ export function registerMasterRoutes(on, db, engine) {
     const dict = db.prepare('SELECT * FROM Dictionary WHERE Code=?').get(params.code)
     if (!dict) throw fail(404, 'NOT_FOUND', '字典不存在', 'Dictionary not found')
     const items = db.prepare('SELECT Id, Code, Name, IncludeInCost, TaxRate, Sort, IsActive FROM DictionaryItem WHERE DictId=? ORDER BY Sort, Code').all(dict.Id)
-    return { status: 200, json: items.map(i => ({ ...i, includeInCost: !!i.IncludeInCost, isActive: !!i.IsActive })) }
+    return { status: 200, json: items.map(i => ({ id: i.Id, code: i.Code, name: i.Name, includeInCost: !!i.IncludeInCost, taxRate: i.TaxRate, sort: i.Sort, isActive: !!i.IsActive })) }
   })
 
   on('POST', '/dicts/:code/items', 'm09.edit', ({ params, body }) => {
@@ -871,6 +932,15 @@ export function registerMasterRoutes(on, db, engine) {
     if (taxRate !== null && !(taxRate >= 0 && taxRate <= 100)) throw fail(422, 'VALIDATION_FAILED', '税率必须在 0 到 100 之间', 'Tax rate must be 0-100')
     db.prepare('UPDATE DictionaryItem SET Code=?, Name=?, TaxRate=?, Sort=? WHERE Id=?')
       .run(code, name, taxRate, Math.round(Number(body?.sort ?? row.Sort) || 0), row.Id)
+    return { status: 204, json: null }
+  })
+
+  on('DELETE', '/dicts/:code/items/:id(\\d+)', 'm09.edit', ({ params, user }) => {
+    const dict = db.prepare('SELECT * FROM Dictionary WHERE Code=?').get(params.code)
+    const row = db.prepare('SELECT * FROM DictionaryItem WHERE DictId=? AND Id=?').get(dict?.Id ?? 0, Number(params.id))
+    if (!row) throw fail(404, 'NOT_FOUND', '字典项不存在', 'Dictionary item not found')
+    db.prepare('UPDATE DictionaryItem SET IsActive=0 WHERE Id=?').run(row.Id)
+    writeAudit(db, user.Id, 'dict.item.delete', `字典:${dict.Code}/${row.Code}`, row.Name)
     return { status: 204, json: null }
   })
 

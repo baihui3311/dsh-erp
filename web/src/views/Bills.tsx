@@ -67,6 +67,7 @@ export function Bills() {
   const [creating, setCreating] = useState(params.get('new') === '1')
   const [detailId, setDetailId] = useState<number | null>(params.get('open') ? Number(params.get('open')) : null)
   const [push, setPush] = useState<null | { type: number; source: Bill }>(null)
+  const [editingId, setEditingId] = useState<number | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -162,13 +163,14 @@ export function Bills() {
           price: l.price, batchNo: l.batchNo ?? ''
         })).filter(l => Number(l.qty) > 0)
       }} onClose={() => { setPush(null); void load() }} onCreated={id => { setPush(null); setDetailId(id); void load() }} /> : null}
-      {detailId ? <BillDetail id={detailId} onClose={() => { setDetailId(null); void load() }} onPush={(type, source) => { setDetailId(null); setPush({ type, source }) }} /> : null}
+      {detailId ? <BillDetail id={detailId} onClose={() => { setDetailId(null); void load() }} onPush={(type, source) => { setDetailId(null); setPush({ type, source }) }} onEdit={eid => { setDetailId(null); setEditingId(eid) }} /> : null}
+      {editingId ? <BillCreate editId={editingId} onClose={() => setEditingId(null)} onCreated={eid => { setEditingId(null); setDetailId(eid); void load() }} /> : null}
     </DshPage>
   )
 }
 
-function BillCreate({ defaultType, prefill, onClose, onCreated }: {
-  defaultType?: number; prefill?: { type: number; sourceBillId: number; warehouseId: number; partnerId: number; remark?: string; lines: BillLine[] }
+function BillCreate({ defaultType, prefill, editId, onClose, onCreated }: {
+  defaultType?: number; prefill?: { type: number; sourceBillId: number; warehouseId: number; partnerId: number; remark?: string; lines: BillLine[] }; editId?: number
   onClose: () => void; onCreated: (id: number) => void
 }) {
   const { t } = useI18n()
@@ -198,17 +200,26 @@ function BillCreate({ defaultType, prefill, onClose, onCreated }: {
   useEffect(() => {
     void (async () => {
       try {
-        const [w, p, m, h] = await Promise.all([
+        const [w, p, m, h, bill] = await Promise.all([
           http.get<{ items: { id: number; name: string }[] }>('/warehouses'),
           http.get<{ items: { id: number; name: string; type: number }[] }>('/partners?size=200'),
           http.get<{ items: { id: number; name: string; code: string; isBatchManaged: boolean }[] }>('/materials?size=200'),
-          http.get<{ items: { id: number; name: string }[] }>('/staff')
+          http.get<{ items: { id: number; name: string }[] }>('/staff'),
+          editId ? http.get<{ type: number; billDate: string; warehouseId: number; toWarehouseId: number | null; partnerId: number | null; sourceBillId: number | null; remark: string | null; lines: { materialId: number; qty: number; price: number; batchNo: string | null }[] }>(`/bills/${editId}`) : Promise.resolve(null)
         ])
         setWarehouses(asList(w))
         setPartners(asList(p))
         setMaterials(asList(m))
         setHandlers(asList(h))
-        setForm(f => ({ ...f, warehouseId: asList(w)[0]?.id ?? 0, lines: [{ ...f.lines[0], materialId: asList(m)[0]?.id ?? 0 }] }))
+        if (bill) {
+          setForm({
+            type: bill.type, billDate: bill.billDate, warehouseId: bill.warehouseId, toWarehouseId: bill.toWarehouseId ?? 0,
+            partnerId: bill.partnerId ?? 0, sourceBillId: bill.sourceBillId ?? 0, handlerId: 0, remark: bill.remark ?? '',
+            lines: (bill.lines ?? []).map(l => ({ materialId: l.materialId, qty: String(l.qty), price: String(l.price), batchNo: l.batchNo ?? '' })) as BillLine[]
+          })
+        } else {
+          setForm(f => ({ ...f, warehouseId: asList(w)[0]?.id ?? 0, lines: [{ ...f.lines[0], materialId: asList(m)[0]?.id ?? 0 }] }))
+        }
       } catch (e) { setError(e instanceof ApiError ? e.message : '加载基础资料失败') }
     })()
   }, [])
@@ -229,7 +240,7 @@ function BillCreate({ defaultType, prefill, onClose, onCreated }: {
     setBusy(true)
     setError('')
     try {
-      const bill = await http.post<{ id: number }>('/bills', {
+      const payload = {
         type: form.type, billDate: form.billDate, warehouseId: form.warehouseId,
         toWarehouseId: isTransfer ? form.toWarehouseId : null,
         partnerId: isPartnerDoc ? form.partnerId || null : null,
@@ -239,10 +250,16 @@ function BillCreate({ defaultType, prefill, onClose, onCreated }: {
           materialId: l.materialId, qty: l.qty, price: l.price,
           batchNo: batchRequired(l.materialId) && l.batchNo.trim() ? l.batchNo.trim() : null
         }))
-      })
+      }
+      if (editId) {
+        await http.putVoid(`/bills/${editId}`, payload)
+        onCreated(editId)
+        return
+      }
+      const bill = await http.post<{ id: number }>('/bills', payload)
       onCreated(bill.id)
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : '创建失败')
+      setError(e instanceof ApiError ? e.message : editId ? '保存失败' : '创建失败')
     } finally { setBusy(false) }
   }
 
@@ -265,12 +282,12 @@ function BillCreate({ defaultType, prefill, onClose, onCreated }: {
   const total = form.lines.reduce((s, l) => s + Number(l.qty) * Number(l.price), 0)
 
   return (
-    <DshDialog open fill title={t.common.create + ' ' + t.bill.title} subtitle="草稿" onClose={onClose}
-      footer={<><DshButton onClick={onClose}>{t.common.cancel}</DshButton><DshButton variant="primary" disabled={busy} onClick={() => void submit()}>{t.common.create}</DshButton></>}>
+    <DshDialog open fill title={(editId ? t.common.edit : t.common.create) + ' ' + t.bill.title} subtitle="草稿" onClose={onClose}
+      footer={<><DshButton onClick={onClose}>{t.common.cancel}</DshButton><DshButton variant="primary" disabled={busy} onClick={() => void submit()}>{editId ? t.common.save : t.common.create}</DshButton></>}>
       {error ? <DshBanner tone="r">{error}</DshBanner> : null}
       <div className="dsh-grid">
         <DshField label={t.bill.type}>
-          <DshSelect value={String(form.type)} onChange={v => setForm(f => ({ ...f, type: Number(v) }))}
+          <DshSelect value={String(form.type)} disabled={!!editId} onChange={v => setForm(f => ({ ...f, type: Number(v) }))}
             options={Object.entries(t.bill.types).map(([k, label]) => ({ value: k.replace('t', ''), label }))} />
         </DshField>
         <DshField label={t.bill.billDate}><DshInput type="date" value={form.billDate} onChange={v => setForm(f => ({ ...f, billDate: v }))} /></DshField>
@@ -348,7 +365,7 @@ function BillCreate({ defaultType, prefill, onClose, onCreated }: {
   }
 }
 
-export function BillDetail({ id, onClose, onChanged, onPush }: { id: number; onClose: () => void; onChanged?: () => void; onPush?: (type: number, source: Bill) => void }) {
+export function BillDetail({ id, onClose, onChanged, onPush, onEdit }: { id: number; onClose: () => void; onChanged?: () => void; onPush?: (type: number, source: Bill) => void; onEdit?: (id: number) => void }) {
   const { t, lang } = useI18n()
   const zh = lang === 'zh-CN'
   const [bill, setBill] = useState<Bill | null>(null)
@@ -356,6 +373,7 @@ export function BillDetail({ id, onClose, onChanged, onPush }: { id: number; onC
   const [confirming, setConfirming] = useState<'reverse' | 'void' | 'close' | null>(null)
   const [busy, setBusy] = useState(false)
   const [print3Open, setPrint3Open] = useState(false)
+  const [delHint, setDelHint] = useState('')
 
   useEffect(() => {
     if (!print3Open) return
@@ -375,6 +393,7 @@ export function BillDetail({ id, onClose, onChanged, onPush }: { id: number; onC
     if (needConfirm && confirming !== needConfirm) { setConfirming(needConfirm); return }
     setBusy(true)
     setError('')
+    setDelHint('')
     try {
       await http.postVoid(`/bills/${id}/${action}`)
       setConfirming(null)
@@ -392,7 +411,7 @@ export function BillDetail({ id, onClose, onChanged, onPush }: { id: number; onC
   const state = STATE[bill.state]
   const stateLabel = t.bill.states[state.label as keyof typeof t.bill.states]
   const actions: { label: string; action: string; confirm?: 'reverse' | 'void' | 'close'; danger?: boolean }[] = []
-  if (bill.state === 0) actions.push({ label: t.bill.submit, action: 'submit' }, { label: t.bill.voidDoc, action: 'void', confirm: 'void', danger: true })
+  if (bill.state === 0) actions.push({ label: zh ? '编辑' : 'Edit', action: '__edit' }, { label: t.bill.submit, action: 'submit' }, { label: t.bill.voidDoc, action: 'void', confirm: 'void', danger: true })
   if (bill.state === 1) actions.push({ label: t.bill.approve, action: 'approve' }, { label: t.bill.reject, action: 'reject' }, { label: t.bill.voidDoc, action: 'void', confirm: 'void', danger: true })
   if (bill.state === 2 && bill.type !== 9) actions.push({ label: t.bill.execute, action: 'execute' })
   if (bill.state === 2 && bill.type === 9) actions.push({ label: t.bill.closeDoc, action: 'close' })
@@ -409,10 +428,20 @@ export function BillDetail({ id, onClose, onChanged, onPush }: { id: number; onC
     <DshDrawer open title={bill.billNo} subtitle={`${t.bill.types[TYPE_KEY[bill.type] as keyof typeof t.bill.types]} · ${bill.billDate}`} onClose={onClose}
       footer={<>
         <DshButton onClick={onClose}>{t.common.close}</DshButton>
+        <DshButton variant="danger" onClick={() => setDelHint(
+          bill.state === 0 || bill.state === 1
+            ? (zh ? '单据不可直接删除：草稿 / 已提交单据请使用「作废」保留留痕，草稿修改请用「编辑」。' : 'Bills cannot be deleted; use Void for drafts.')
+            : bill.state === 2
+              ? (zh ? '单据不可删除：已审核单据请先「反审核」或「驳回」纠错。' : 'Un-approve or reject first.')
+              : bill.state === 3
+                ? (zh ? '单据不可删除：已执行单据请先「冲回」，再「作废」。' : 'Reverse first, then void.')
+                : (zh ? '该单据已作废。' : 'Already voided.')
+        )}>{zh ? '删除' : 'Delete'}</DshButton>
         {actions.map(a => (
           <DshButton key={a.label + a.action} variant={a.danger ? 'danger' : confirming === a.confirm ? 'danger' : 'ghost'}
             disabled={busy} onClick={() => {
               if (a.action === '__print3') { setPrint3Open(true); return }
+              if (a.action === '__edit') { onEdit?.(bill.id); return }
               if (a.action.startsWith('__push_')) { onPush?.(Number(a.action.slice(7)), bill); onClose(); return }
               void act(a.action, a.confirm)
             }}>
@@ -421,6 +450,7 @@ export function BillDetail({ id, onClose, onChanged, onPush }: { id: number; onC
         ))}
       </>}>
       {error ? <DshBanner tone="r">{error}<span className="code">{(error.match(/\((\w+_)\w+\)/) ?? [])[1] ?? ''}</span></DshBanner> : null}
+      {delHint ? <DshBanner tone="w">{delHint}</DshBanner> : null}
       {confirming === 'reverse' ? <DshBanner tone="w">{t.bill.reverseBanner}</DshBanner> : null}
       {confirming === 'void' ? <DshBanner tone="w">{t.bill.voidBanner}</DshBanner> : null}
       <div className="dsh-grid">

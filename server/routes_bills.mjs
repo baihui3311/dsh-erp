@@ -417,6 +417,78 @@ export function registerBillRoutes(on, db, engine) {
     return { status: 201, json: billDto(bill) }
   })
 
+  on('PUT', '/bills/:id(\\d+)', 'b01.create', ({ params, body, user }) => {
+    const bill = db.prepare('SELECT * FROM Bill WHERE Id=?').get(Number(params.id))
+    if (!bill) throw fail(404, 'NOT_FOUND', '单据不存在', 'Bill not found')
+    if (bill.State !== 0) throw fail(409, 'STATE_CONFLICT', '只有草稿单可以修改', 'Only draft bills can be edited')
+    const type = bill.Type
+    if (body?.type !== undefined && Number(body.type) !== type) throw fail(422, 'VALIDATION_FAILED', '单据类型不可修改', 'Bill type is immutable')
+    const date = String(body?.billDate ?? '').trim()
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw fail(422, 'VALIDATION_FAILED', '单据日期无效', 'Invalid bill date')
+    const warehouseId = Number(body?.warehouseId ?? 0)
+    if (!db.prepare('SELECT Id FROM Warehouse WHERE Id=?').get(warehouseId)) throw fail(422, 'VALIDATION_FAILED', '仓库必填', 'Warehouse is required')
+    const needsPartner = [1, 2, 5, 6, 9].includes(type)
+    let partnerId = null
+    if (needsPartner) {
+      partnerId = Number(body?.partnerId ?? 0) || null
+      const p = partnerId ? db.prepare('SELECT * FROM Partner WHERE Id=?').get(partnerId) : null
+      if (!p) throw fail(422, 'VALIDATION_FAILED', '往来单位必填', 'Partner is required')
+      const sell = type === 2 || type === 6
+      if (sell && p.Type === 1) throw fail(422, 'VALIDATION_FAILED', '销售单据的往来单位不能是纯供应商', 'Sales bills require a customer-capable partner')
+      if (!sell && p.Type === 2) throw fail(422, 'VALIDATION_FAILED', '采购单据的往来单位不能是纯客户', 'Purchase bills require a supplier-capable partner')
+    }
+    let toWarehouseId = null
+    if (type === 3) {
+      toWarehouseId = Number(body?.toWarehouseId ?? 0)
+      if (!toWarehouseId) throw fail(422, 'VALIDATION_FAILED', '调入仓库必填', 'Target warehouse is required')
+      if (toWarehouseId === warehouseId) throw fail(422, 'VALIDATION_FAILED', '调出与调入仓库不能相同', 'Target warehouse must differ')
+    }
+    let sourceBillId = null
+    if (type === 1 && Number(body?.sourceBillId ?? 0) > 0) {
+      sourceBillId = Number(body.sourceBillId)
+      const po = db.prepare('SELECT * FROM Bill WHERE Id=?').get(sourceBillId)
+      if (!po || po.Type !== 9) throw fail(422, 'VALIDATION_FAILED', '来源单据必须是采购订单', 'Source must be a purchase order')
+      if (po.State !== 2) throw fail(422, 'VALIDATION_FAILED', '只有已审核的采购订单可以收货', 'Only approved purchase orders can be received')
+      if (po.PartnerId !== partnerId) throw fail(422, 'VALIDATION_FAILED', '入库往来单位与采购订单不一致', 'Partner mismatch with purchase order')
+      if (db.prepare('SELECT COUNT(*) n FROM BillLine WHERE BillId=?').get(po.Id).n === 0) {
+        throw fail(422, 'VALIDATION_FAILED', '采购订单分录为空', 'Purchase order has no lines')
+      }
+    }
+    const lines = Array.isArray(body?.lines) ? body.lines : []
+    if (lines.length === 0) throw fail(422, 'VALIDATION_FAILED', '分录不能为空', 'Lines cannot be empty')
+    const clean = []
+    for (const l of lines) {
+      const materialId = Number(l?.materialId ?? 0)
+      const mat = db.prepare('SELECT * FROM Material WHERE Id=?').get(materialId)
+      if (!mat) throw fail(422, 'VALIDATION_FAILED', '物料必填', 'Material is required')
+      let batchNo = (l?.batchNo ?? '') !== '' && l?.batchNo !== null ? String(l.batchNo).trim() : null
+      const price = round2(Number(l?.price ?? 0))
+      if (price < 0) throw fail(422, 'VALIDATION_FAILED', '单价不能为负', 'Price cannot be negative')
+      let q = num4(Number(l?.qty ?? 0))
+      if (type === 4 ? q < 0 : !(q > 0)) throw fail(422, 'VALIDATION_FAILED', '数量必须大于 0', 'Qty must be greater than 0')
+      if ((type === 1 || type === 6) && mat.IsBatchManaged && !batchNo) {
+        throw fail(422, 'VALIDATION_FAILED', `物料 ${mat.Name} 已启用批次管理，入库必须填写批次号`, `Material ${mat.Name} requires a batch number`)
+      }
+      if (sourceBillId) {
+        const poLine = db.prepare('SELECT * FROM BillLine WHERE BillId=? AND MaterialId=?').get(sourceBillId, materialId)
+        if (!poLine) throw fail(422, 'VALIDATION_FAILED', `物料 ${mat.Name} 不在采购订单行中`, 'Material not in purchase order lines')
+        if (q > poLine.Qty - poLine.ReceivedQty + 0.0001) {
+          throw fail(422, 'VALIDATION_FAILED', `收货数量超过采购订单剩余数量（物料 ${mat.Name}）`, 'Receive qty exceeds PO remaining')
+        }
+      }
+      clean.push({ materialId, qty: q, price, amount: round2(q * price), batchNo })
+    }
+    const total = round2(clean.reduce((s, l) => s + l.amount, 0))
+    db.prepare('UPDATE Bill SET BillDate=?, WarehouseId=?, ToWarehouseId=?, PartnerId=?, SourceBillId=?, Remark=?, TotalAmount=?, RowVersion=RowVersion+1 WHERE Id=?')
+      .run(date, warehouseId, toWarehouseId, partnerId, sourceBillId, body?.remark ? String(body.remark) : null, total, bill.Id)
+    db.prepare('DELETE FROM BillLine WHERE BillId=?').run(bill.Id)
+    const insLine = db.prepare('INSERT INTO BillLine(BillId,MaterialId,Qty,Price,Amount,BatchNo) VALUES(?,?,?,?,?,?)')
+    for (const l of clean) insLine.run(bill.Id, l.materialId, l.qty, l.price, l.amount, l.batchNo)
+    writeAudit(db, user.Id, 'bill.update', `单据:${bill.BillNo}`, '修改草稿')
+    const after = db.prepare('SELECT * FROM Bill WHERE Id=?').get(bill.Id)
+    return { status: 200, json: billDto(after) }
+  })
+
   const ACTION_CODE = {
     submit: 'b01.submit', withdraw: 'b01.submit', approve: 'b01.approve', unapprove: 'b01.approve',
     reject: 'b01.approve', execute: 'b01.execute', reverse: 'b01.reverse', close: 'b01.close',

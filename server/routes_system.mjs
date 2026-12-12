@@ -241,6 +241,73 @@ export function registerSystemRoutes(on, db, engine) {
     }
   })
 
+  // ---------------- AI 模型配置（外接 API / DSH 共享模型） ----------------
+  const readAiCfg = () => {
+    try { return JSON.parse(getSetting(db, 'ai.modelConfig', 'null') ?? 'null') ?? {} } catch { return {} }
+  }
+  on('GET', '/system/ai-config', 'f03.view', () => {
+    const cfg = readAiCfg()
+    return {
+      status: 200,
+      json: {
+        provider: cfg.provider === 'dsh' ? 'dsh' : 'ext',
+        baseUrl: cfg.baseUrl ?? 'https://api.deepseek.com/v1',
+        model: cfg.model ?? '',
+        dshModel: cfg.dshModel ?? '',
+        dshBase: cfg.dshBase ?? 'http://127.0.0.1:8000/v1',
+        hasKey: !!cfg.apiKey,
+        updatedAt: cfg.updatedAt ?? null
+      }
+    }
+  })
+  on('PUT', '/system/ai-config', 'f03.view', ({ body, user }) => {
+    const prev = readAiCfg()
+    const provider = body?.provider === 'dsh' ? 'dsh' : 'ext'
+    const cfg = {
+      provider,
+      baseUrl: String(body?.baseUrl ?? prev.baseUrl ?? 'https://api.deepseek.com/v1').trim(),
+      model: String(body?.model ?? prev.model ?? '').trim(),
+      dshModel: String(body?.dshModel ?? prev.dshModel ?? '').trim(),
+      dshBase: String(body?.dshBase ?? prev.dshBase ?? 'http://127.0.0.1:8000/v1').trim(),
+      apiKey: String(body?.apiKey ?? '').trim() || prev.apiKey || '',
+      updatedAt: nowIso()
+    }
+    setSetting(db, 'ai.modelConfig', JSON.stringify(cfg))
+    writeAudit(db, user.Id, 'ai.config.save', 'AI模型配置', provider === 'dsh' ? `DSH 共享模型 ${cfg.dshModel}` : `${cfg.model} @ ${cfg.baseUrl}`)
+    return { status: 200, json: { ok: true, provider: cfg.provider, baseUrl: cfg.baseUrl, model: cfg.model, dshModel: cfg.dshModel, hasKey: !!cfg.apiKey } }
+  })
+  on('POST', '/system/ai-config/test', 'f03.view', async ({ body }) => {
+    const prev = readAiCfg()
+    const provider = body?.provider === 'dsh' ? 'dsh' : 'ext'
+    const baseUrl = String(body?.baseUrl ?? prev.baseUrl ?? '').trim()
+    const model = String(body?.model ?? prev.model ?? '').trim()
+    const apiKey = String(body?.apiKey ?? '').trim() || prev.apiKey || ''
+    if (provider === 'dsh') {
+      if (!model) return { status: 200, json: { ok: false, error: '请先填写 DSH 共享模型名称' } }
+      return { status: 200, json: { ok: true, provider: 'dsh', model, ms: 0, note: '将经由 DSH 宿主共享模型通道调用，无需 API Key' } }
+    }
+    if (!baseUrl || !model) return { status: 200, json: { ok: false, error: '请填写接口地址与模型名称' } }
+    const url = /\/chat\/completions$/i.test(baseUrl) ? baseUrl : baseUrl.replace(/\/+$/, '') + '/chat/completions'
+    const started = Date.now()
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...(apiKey ? { authorization: 'Bearer ' + apiKey } : {}) },
+        body: JSON.stringify({ model, messages: [{ role: 'user', content: 'ping' }], max_tokens: 1, stream: false })
+      })
+      const ms = Date.now() - started
+      if (!res.ok) {
+        let detail = ''
+        try { detail = (await res.text()).slice(0, 160) } catch { /* 忽略 */ }
+        return { status: 200, json: { ok: false, ms, error: `HTTP ${res.status}${detail ? '：' + detail : ''}` } }
+      }
+      return { status: 200, json: { ok: true, ms, model } }
+    } catch (e) {
+      const msg = e?.cause?.message ?? e?.message ?? String(e)
+      return { status: 200, json: { ok: false, ms: Date.now() - started, error: String(msg).slice(0, 160) } }
+    }
+  })
+
   on('GET', '/system/permissions', 'g11.view', () => {
     return {
       status: 200,

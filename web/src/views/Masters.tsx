@@ -91,7 +91,7 @@ function useConfigs(lang: 'zh-CN' | 'en-US', uoms: { id: number; name: string }[
         categoryId: String(r.categoryId ?? ''), taxRate: String(r.taxRate ?? '0'), safetyStock: String(r.safetyStock ?? '0'),
         maxStock: String(r.maxStock ?? '0'), isBatchManaged: r.isBatchManaged ? '1' : '', isActive: r.isActive ? '1' : ''
       }),
-      newRow: () => ({ code: '', name: '', spec: '', baseUnitId: '', categoryId: '', taxRate: '13', safetyStock: '0', maxStock: '0', isBatchManaged: '', isActive: '1' })
+      newRow: () => ({ code: '', name: '', spec: '', baseUnitId: uoms[0] ? String(uoms[0].id) : '', categoryId: '', taxRate: '13', safetyStock: '0', maxStock: '0', isBatchManaged: '', isActive: '1' })
     },
     partners: {
       activeFilter: true,
@@ -99,6 +99,7 @@ function useConfigs(lang: 'zh-CN' | 'en-US', uoms: { id: number; name: string }[
       listPath: '/partners', paged: true,
       detailPath: id => `/partners/${id}`,
       createPath: '/partners', updatePath: id => `/partners/${id}`,
+      deletePath: id => `/partners/${id}`,
       approvePath: id => `/partners/${id}/approve`, unapprovePath: id => `/partners/${id}/unapprove`,
       exportPath: '/partners/export', importPath: '/partners/import',
       templateCsv: String.fromCharCode(65279) + ['编码,名称,类型,税号,信用额度,地址,联系人,电话', 'P-DEMO,示例供应商,供应商,,5000,,联系人,13800000000'].join(String.fromCharCode(10)),
@@ -171,6 +172,7 @@ function useConfigs(lang: 'zh-CN' | 'en-US', uoms: { id: number; name: string }[
       title: zh ? '账户档案' : 'Accounts',
       listPath: '/accounts', paged: false,
       createPath: '/accounts', updatePath: id => `/accounts/${id}`,
+      deletePath: id => `/accounts/${id}`,
       approvePath: id => `/accounts/${id}/approve`, unapprovePath: id => `/accounts/${id}/unapprove`,
       exportPath: '/accounts/export', importPath: '/accounts/import',
       templateCsv: String.fromCharCode(65279) + ['编码,名称,类别,期初余额,默认', 'AC-DEMO,示例账户,银行,1000,是'].join(String.fromCharCode(10)),
@@ -231,6 +233,7 @@ function useConfigs(lang: 'zh-CN' | 'en-US', uoms: { id: number; name: string }[
       title: zh ? '经手人' : 'Handlers',
       listPath: '/staff', paged: true,
       createPath: '/staff', updatePath: id => `/staff/${id}`,
+      deletePath: id => `/staff/${id}`,
       approvePath: id => `/staff/${id}/approve`, unapprovePath: id => `/staff/${id}/unapprove`,
       exportPath: '/staff/export', importPath: '/staff/import',
       templateCsv: String.fromCharCode(65279) + ['工号,姓名,电话', 'EMP-DEMO,示例经手人,'].join(String.fromCharCode(10)),
@@ -402,7 +405,7 @@ function MasterCrud({ cfg }: { cfg: KindConfig }) {
             <DshButton onClick={() => void toggleApproveById(Number([...sel][0]), true)}>{lang === 'zh-CN' ? '审核' : 'Approve'}</DshButton>
             <DshButton onClick={() => void toggleApproveById(Number([...sel][0]), false)}>{lang === 'zh-CN' ? '取消审核' : 'Un-approve'}</DshButton>
           </> : null}
-          {cfg.deletePath ? <DshButton variant="danger" onClick={() => { const id = Number([...sel][0]); http.del(cfg.deletePath!(id)).then(() => { setSel(new Set()); void load() }).catch(e => setError(e instanceof ApiError ? e.message : '删除失败')) }}>{lang === 'zh-CN' ? '删除' : 'Delete'}</DshButton> : null}
+          {cfg.deletePath ? <DshButton variant="danger" onClick={() => { const id = Number([...sel][0]); const row = rows.find(r => Number(r.id) === id) ?? {}; setDeleting({ row, id, step: false }) }}>{lang === 'zh-CN' ? '删除' : 'Delete'}</DshButton> : null}
         </> : null}
       </>}>
       {error ? <DshBanner tone="r">{error}</DshBanner> : null}
@@ -483,7 +486,18 @@ function MasterCrud({ cfg }: { cfg: KindConfig }) {
             {deleting?.step ? `${t.common.del}?` : t.common.del}
           </DshButton>
         </>}>
-        <DshBanner tone="w">{lang === 'zh-CN' ? '删除/停用后历史单据保留，被引用时系统会拦截。' : 'History is kept; referenced records will be rejected.'}</DshBanner>
+        <DshBanner tone="w">{lang === 'zh-CN' ? '删除为「停用留痕」：历史单据保留，列表状态选「全部」时可见。' : 'Delete deactivates the record; history is kept.'}</DshBanner>
+        <div style={{ fontSize: 13, color: 'var(--fde-color-text-2)', marginTop: 6 }}>
+          {lang === 'zh-CN'
+            ? '已审核的记录需先「取消审核」才能删除；被库存或单据引用的记录会被系统拦截，并提示具体原因。'
+            : 'Un-approve first; referenced records will be rejected with a reason.'}
+        </div>
+        {deleting?.row && (deleting.row.code || deleting.row.name) ? (
+          <div style={{ fontSize: 13, marginTop: 6 }}>
+            {lang === 'zh-CN' ? '本次删除：' : 'Deleting: '}
+            <span className="mono">{String(deleting.row.code ?? '')}</span> {String(deleting.row.name ?? '')}
+          </div>
+        ) : null}
       </DshDialog>
     </DshPage>
   )
@@ -493,34 +507,49 @@ function DshKpisUnused() { return null }
 void DshKpisUnused
 
 type DictItem = { id: number; code: string; name: string; taxRate: string | null; sort: number; isActive: boolean }
+type CatItem = { id: number; code: string; name: string; sort: number }
+const CAT_TAB = '__cat'
 
 export function DictsView() {
   const { t, lang } = useI18n()
   const zh = lang === 'zh-CN'
   const [dicts, setDicts] = useState<{ code: string; name: string; itemCount: number }[]>([])
-  const [active, setActive] = useState('')
+  const [cats, setCats] = useState<CatItem[]>([])
+  const [active, setActive] = useState(CAT_TAB)
   const [items, setItems] = useState<DictItem[]>([])
   const [editing, setEditing] = useState<{ id?: number; code: string; name: string; taxRate: string; sort: string; isEdit: boolean } | null>(null)
   const [loading, setLoading] = useState(true)
+  const isCat = active === CAT_TAB
 
   const loadDicts = useCallback(async () => {
-    const list = asList(await http.get<{ code: string; name: string; itemCount: number }[]>('/dicts'))
-    setDicts(list)
-    if (list.length > 0 && !active) setActive(list[0].code)
-  }, [active])
+    setDicts(asList(await http.get<{ code: string; name: string; itemCount: number }[]>('/dicts')))
+  }, [])
+
+  const loadCats = useCallback(async () => {
+    setCats(asList(await http.get<CatItem[]>('/material-categories')))
+  }, [])
 
   const loadItems = useCallback(async () => {
-    if (!active) return
+    if (!active || isCat) return
     setLoading(true)
     try { setItems(asList(await http.get<DictItem[]>(`/dicts/${active}/items`))) } finally { setLoading(false) }
-  }, [active])
+  }, [active, isCat])
 
   useEffect(() => { void loadDicts() }, [loadDicts])
+  useEffect(() => { void loadCats() }, [loadCats])
   useEffect(() => { void loadItems() }, [loadItems])
 
   async function saveItem() {
     if (!editing || !active) return
     try {
+      if (isCat) {
+        const payload = { code: editing.code, name: editing.name, sort: Number(editing.sort || 0) }
+        if (editing.isEdit) await http.putVoid(`/material-categories/${editing.id}`, payload)
+        else await http.post('/material-categories', payload)
+        setEditing(null)
+        await loadCats()
+        return
+      }
       if (editing.isEdit) await http.putVoid(`/dicts/${active}/items/${editing.id}`, { code: editing.code, name: editing.name, taxRate: editing.taxRate || null, sort: Number(editing.sort || 0), isActive: true })
       else await http.post(`/dicts/${active}/items`, { code: editing.code, name: editing.name, taxRate: editing.taxRate || null, sort: Number(editing.sort || 0) })
       setEditing(null)
@@ -529,29 +558,56 @@ export function DictsView() {
   }
   const [error2, setError2] = useState('')
 
+  async function delRecord(id: number) {
+    if (!active) return
+    if (!window.confirm(zh ? '确认删除该记录？删除为「停用留痕」：历史保留；已审核需先取消审核，被引用会被拦截并提示原因。' : 'Delete this record? Delete deactivates it; referenced records are rejected with a reason.')) return
+    try {
+      await http.del(isCat ? `/material-categories/${id}` : `/dicts/${active}/items/${id}`)
+      await Promise.all([isCat ? loadCats() : loadItems(), loadDicts()])
+    } catch (e) { setError2(e instanceof ApiError ? e.message : '删除失败') }
+  }
+
   return (
     <DshPage title={zh ? '数据字典' : 'Dictionaries'} compact
       actions={<DshButton variant="primary" onClick={() => setEditing({ code: '', name: '', taxRate: '', sort: '0', isEdit: false })}>{t.common.create}</DshButton>}>
       <div className="dsh-filters">
         <div className="dsh-seg">
-          {dicts.map(d => <button key={d.code} className={d.code === active ? 'on' : ''} onClick={() => setActive(d.code)}>{d.name} {d.itemCount}</button>)}
+          {[{ code: CAT_TAB, name: zh ? '物料分类' : 'Categories', itemCount: cats.length }, ...dicts].map(d => (
+            <button key={d.code} className={d.code === active ? 'on' : ''} onClick={() => setActive(d.code)}>{d.name} {d.itemCount}</button>
+          ))}
         </div>
       </div>
       {error2 ? <DshBanner tone="r">{error2}</DshBanner> : null}
-      <DshDataTable caption={active} loading={loading} rowKey={r => String(r.id)} rows={items}
-        columns={[
+      <DshDataTable caption={isCat ? (zh ? '物料分类' : 'Categories') : active} loading={isCat ? false : loading} rowKey={r => String(r.id)} rows={isCat ? cats : items}
+        columns={isCat ? [
+          { key: 'code', title: zh ? '编码' : 'Code', render: (r: Row) => <span className="mono">{String(r.code)}</span> },
+          { key: 'name', title: zh ? '名称' : 'Name' },
+          { key: 'sort', title: zh ? '排序' : 'Order', num: true },
+          { key: '__op', title: zh ? '操作' : 'Ops', render: (r: Row) => (
+            <span style={{ display: 'inline-flex', gap: 6 }}>
+              <button className="dsh-btn tx" onClick={() => setEditing({ id: Number(r.id), code: String(r.code ?? ''), name: String(r.name ?? ''), taxRate: '', sort: String(r.sort ?? '0'), isEdit: true })}>{zh ? '编辑' : 'Edit'}</button>
+              <button className="dsh-btn tx" onClick={() => void delRecord(Number(r.id))}>{zh ? '删除' : 'Delete'}</button>
+            </span>
+          ) }
+        ] : [
           { key: 'code', title: zh ? '编码' : 'Code', render: (r: Row) => <span className="mono">{String(r.code)}</span> },
           { key: 'name', title: zh ? '名称' : 'Name' },
           { key: 'taxRate', title: zh ? '默认税率%' : 'Tax %', num: true, render: (r: Row) => String(r.taxRate ?? '—') },
           { key: 'sort', title: zh ? '排序' : 'Order', num: true },
-          { key: 'isActive', title: t.common.status, render: (r: Row) => TAG(r.isActive, zh ? '启用' : 'Active', zh ? '停用' : 'Inactive') }
+          { key: 'isActive', title: t.common.status, render: (r: Row) => TAG(r.isActive, zh ? '启用' : 'Active', zh ? '停用' : 'Inactive') },
+          { key: '__op', title: zh ? '操作' : 'Ops', render: (r: Row) => (
+            <span style={{ display: 'inline-flex', gap: 6 }}>
+              <button className="dsh-btn tx" onClick={() => setEditing({ id: Number(r.id), code: String(r.code ?? ''), name: String(r.name ?? ''), taxRate: r.taxRate != null ? String(r.taxRate) : '', sort: String(r.sort ?? '0'), isEdit: true })}>{zh ? '编辑' : 'Edit'}</button>
+              <button className="dsh-btn tx" onClick={() => void delRecord(Number(r.id))}>{zh ? '删除' : 'Delete'}</button>
+            </span>
+          ) }
         ]} />
-      <DshDialog open={!!editing} title={`${editing?.isEdit ? t.common.edit : t.common.create} · ${active}`} onClose={() => setEditing(null)} wide
+      <DshDialog open={!!editing} title={`${editing?.isEdit ? t.common.edit : t.common.create} · ${isCat ? (zh ? '物料分类' : 'Categories') : active}`} onClose={() => setEditing(null)} wide
         footer={<><DshButton onClick={() => setEditing(null)}>{t.common.cancel}</DshButton><DshButton variant="primary" onClick={() => void saveItem()}>{t.common.save}</DshButton></>}>
         <div className="dsh-grid g2">
           <DshField label={zh ? '编码' : 'Code'} required><DshInput value={editing?.code ?? ''} onChange={v => setEditing(e => e ? { ...e, code: v } : e)} /></DshField>
           <DshField label={zh ? '名称' : 'Name'} required><DshInput value={editing?.name ?? ''} onChange={v => setEditing(e => e ? { ...e, name: v } : e)} /></DshField>
-          <DshField label={zh ? '默认税率%' : 'Tax %'}><DshInput value={editing?.taxRate ?? ''} onChange={v => setEditing(e => e ? { ...e, taxRate: v } : e)} /></DshField>
+          {!isCat ? <DshField label={zh ? '默认税率%' : 'Tax %'}><DshInput value={editing?.taxRate ?? ''} onChange={v => setEditing(e => e ? { ...e, taxRate: v } : e)} /></DshField> : null}
           <DshField label={zh ? '排序' : 'Order'}><DshInput value={editing?.sort ?? '0'} onChange={v => setEditing(e => e ? { ...e, sort: v } : e)} /></DshField>
         </div>
       </DshDialog>
