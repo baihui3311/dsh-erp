@@ -144,7 +144,8 @@ export const SCHEMA_MIGRATIONS = [
   // { v: 2, name: 'add-xxx', statements: ['ALTER TABLE Material ADD COLUMN xxx TEXT'] }
 ]
 const VERSION_KEY = 'db.schemaVersion'
-const LEGACY_DATA_DIR = 'm10-erp'
+// 老数据目录候选：带点的 .m10-erp 是真实旧目录；不带点的 m10-erp 兼容更早的误写
+const LEGACY_DATA_DIRS = ['.m10-erp', 'm10-erp']
 
 function getSchemaVersion(db) {
   try {
@@ -184,14 +185,20 @@ function migrateDatabase(db) {
 }
 
 /// 老数据目录收编：目标库不存在而旧版目录（.m10-erp）有库时，整体搬入（含 WAL），业务数据零丢失
+/// 老数据目录收编：仅当「当前库不存在」时，把旧版目录的库整体搬入（含 WAL），业务数据零丢失。
+/// 目标库已存在时绝不覆盖——否则每次重启都会用旧库覆盖当前库，造成数据丢失。
 function adoptLegacyData(dbPath) {
-  const legacy = path.join(os.homedir(), LEGACY_DATA_DIR, 'data', path.basename(dbPath))
-  if (!fs.existsSync(legacy)) return false
-  for (const suffix of ['', '-wal', '-shm']) {
-    const src = legacy + suffix
-    if (fs.existsSync(src)) fs.copyFileSync(src, dbPath + suffix)
+  if (fs.existsSync(dbPath)) return false
+  for (const dirName of LEGACY_DATA_DIRS) {
+    const legacy = path.join(os.homedir(), dirName, 'data', path.basename(dbPath))
+    if (!fs.existsSync(legacy)) continue
+    for (const suffix of ['', '-wal', '-shm']) {
+      const src = legacy + suffix
+      if (fs.existsSync(src)) fs.copyFileSync(src, dbPath + suffix)
+    }
+    return true
   }
-  return true
+  return false
 }
 
 export function openDatabase(dataDir) {
