@@ -187,8 +187,11 @@ function migrateDatabase(db) {
 /// 老数据目录收编：目标库不存在而旧版目录（.m10-erp）有库时，整体搬入（含 WAL），业务数据零丢失
 /// 老数据目录收编：仅当「当前库不存在」时，把旧版目录的库整体搬入（含 WAL），业务数据零丢失。
 /// 目标库已存在时绝不覆盖——否则每次重启都会用旧库覆盖当前库，造成数据丢失。
-function adoptLegacyData(dbPath) {
+function adoptLegacyData(dbPath, dataDir) {
   if (fs.existsSync(dbPath)) return false
+  // 收编只服务于「老用户默认目录升级搬家」；显式自定义 dataDir（测试/多实例）绝不牵连主目录旧库
+  const defaultDir = path.join(os.homedir(), '.dsh-erp', 'data')
+  if (path.resolve(dataDir) !== path.resolve(defaultDir)) return false
   for (const dirName of LEGACY_DATA_DIRS) {
     const legacy = path.join(os.homedir(), dirName, 'data', path.basename(dbPath))
     if (!fs.existsSync(legacy)) continue
@@ -205,7 +208,7 @@ export function openDatabase(dataDir) {
   fs.mkdirSync(dataDir, { recursive: true })
   const dbPath = path.join(dataDir, 'erp.db')
   // 先收编老目录数据（.m10-erp → .dsh-erp），再判定是否全新库
-  adoptLegacyData(dbPath)
+  adoptLegacyData(dbPath, dataDir)
   const fresh = !fs.existsSync(dbPath)
   const db = new DatabaseSync(dbPath)
   db.exec('PRAGMA journal_mode=WAL;')

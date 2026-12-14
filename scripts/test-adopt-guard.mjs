@@ -70,4 +70,16 @@ check('C.不带点旧目录收编 marker=' + markerC, markerC === 'OLD-C')
 engC.close()
 rmSync(C, { recursive: true, force: true })
 
+// ===== D. 显式自定义 dataDir（非默认目录）→ 绝不收编主目录旧库 =====
+const D = mkdtempSync(path.join(tmpdir(), 'adopt-d-'))
+process.env.USERPROFILE = D
+makeLegacy(D, '.m10-erp', 'OLD-D')
+const customDir = mkdtempSync(path.join(tmpdir(), 'adopt-d-custom-'))
+let engD = createEngine({ dataDir: customDir })
+let markerD = engD.db.prepare('SELECT Value FROM Setting WHERE Key=?').get('adopt.marker')?.Value
+check('D.自定义目录不收编 marker=' + markerD, markerD === undefined)
+engD.close()
+rmSync(D, { recursive: true, force: true })
+rmSync(customDir, { recursive: true, force: true })
+
 console.log(fails === 0 ? 'ADOPT_GUARD_ALL_PASS' : 'ADOPT_GUARD_FAILURES=' + fails)
