@@ -1,4 +1,4 @@
-/*! dsh-plugin-m10-erp client v0.1.15 - React from host require */
+/*! dsh-plugin-m10-erp client v0.1.16 - React from host require */
 (function () {
   try {
     if (true) {

@@ -183,24 +183,70 @@ function migrateDatabase(db) {
   setSchemaVersion(db, CURRENT_SCHEMA_VERSION)
 }
 
-/// 老数据目录收编：目标库不存在而旧版目录（.m10-erp）有库时，整体搬入（含 WAL），业务数据零丢失
-/// 老数据目录收编：仅当「当前库不存在」时，把旧版目录的库整体搬入（含 WAL），业务数据零丢失。
-/// 目标库已存在时绝不覆盖——否则每次重启都会用旧库覆盖当前库，造成数据丢失。
-function adoptLegacyData(dbPath, dataDir) {
-  if (fs.existsSync(dbPath)) return false
+/// 当前库是否带有 0.1.13+ 的结构版本标记（无标记 = 0.1.6~0.1.12 时代创建的库）
+function currentHasVersionMarker(dbPath) {
+  let db
+  try {
+    db = new DatabaseSync(dbPath, { readOnly: true })
+    return !!db.prepare('SELECT Value FROM Setting WHERE Key=?').get(VERSION_KEY)
+  } catch { return false } finally { try { db?.close() } catch { /* 已关闭 */ } }
+}
+
+/// 当前库是否含业务数据（单据 / 库存流水 / 期初 / 账户期初余额）——种子数据不算。
+/// 判定失败（缺表 / 文件异常）按「有业务数据」处理：宁可不收编，也不冒险覆盖
+function currentHasBusinessData(dbPath) {
+  let db
+  try {
+    db = new DatabaseSync(dbPath, { readOnly: true })
+    const n = db.prepare(`SELECT
+      (SELECT COUNT(*) FROM Bill) + (SELECT COUNT(*) FROM StockLedger) +
+      (SELECT COUNT(*) FROM OpeningStock) + (SELECT COUNT(*) FROM OpeningPartner) +
+      (SELECT COUNT(*) FROM FinanceBill) +
+      (SELECT COUNT(*) FROM SettlementAccount WHERE OpeningBalance <> 0) AS n`).get().n
+    return n > 0
+  } catch { return true } finally { try { db?.close() } catch { /* 已关闭 */ } }
+}
+
+function findLegacyDb(baseName, dataDir) {
   // 收编只服务于「老用户默认目录升级搬家」；显式自定义 dataDir（测试/多实例）绝不牵连主目录旧库
   const defaultDir = path.join(os.homedir(), '.dsh-erp', 'data')
-  if (path.resolve(dataDir) !== path.resolve(defaultDir)) return false
+  if (path.resolve(dataDir) !== path.resolve(defaultDir)) return null
   for (const dirName of LEGACY_DATA_DIRS) {
-    const legacy = path.join(os.homedir(), dirName, 'data', path.basename(dbPath))
-    if (!fs.existsSync(legacy)) continue
-    for (const suffix of ['', '-wal', '-shm']) {
-      const src = legacy + suffix
-      if (fs.existsSync(src)) fs.copyFileSync(src, dbPath + suffix)
-    }
+    const legacy = path.join(os.homedir(), dirName, 'data', baseName)
+    if (fs.existsSync(legacy)) return legacy
+  }
+  return null
+}
+
+function copyLegacyInto(legacy, dbPath) {
+  for (const suffix of ['', '-wal', '-shm']) {
+    const src = legacy + suffix
+    if (fs.existsSync(src)) fs.copyFileSync(src, dbPath + suffix)
+  }
+}
+
+/// 老数据目录收编：
+/// 1) 目标库不存在 → 旧库整体搬入（含 WAL），业务数据零丢失；
+/// 2) 残留空库救援 → 0.1.6~0.1.12 无收编能力，老用户升级后 .dsh-erp 落下只含种子的空库、
+///    真实数据仍在旧目录。空库判定 = 无 db.schemaVersion 标记 且 无业务数据；此时把空库改名
+///    留作 .orphan-<时间戳> 备份（绝不删除），旧库搬入；
+/// 3) 目标库带版本标记或带业务数据 → 绝不触碰。
+function adoptLegacyData(dbPath, dataDir) {
+  const legacy = findLegacyDb(path.basename(dbPath), dataDir)
+  if (!legacy) return false
+  if (!fs.existsSync(dbPath)) {
+    copyLegacyInto(legacy, dbPath)
     return true
   }
-  return false
+  if (currentHasVersionMarker(dbPath)) return false
+  if (currentHasBusinessData(dbPath)) return false
+  const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
+  for (const suffix of ['', '-wal', '-shm']) {
+    const cur = dbPath + suffix
+    if (fs.existsSync(cur)) fs.renameSync(cur, `${dbPath}.orphan-${stamp}${suffix}`)
+  }
+  copyLegacyInto(legacy, dbPath)
+  return true
 }
 
 export function openDatabase(dataDir) {

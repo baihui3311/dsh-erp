@@ -1,6 +1,6 @@
 // 收编守卫回归：关键点是「同时存在 .m10-erp 旧库 与 .dsh-erp 当前库」时，
 // 重启绝不覆盖当前库（marker 保持 NEW、当前库独有行保留、主库文件 mtime 不因收编变化）
-import { mkdtempSync, rmSync, existsSync, mkdirSync, copyFileSync, statSync } from 'node:fs'
+import { mkdtempSync, rmSync, existsSync, mkdirSync, copyFileSync, statSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -81,5 +81,47 @@ check('D.自定义目录不收编 marker=' + markerD, markerD === undefined)
 engD.close()
 rmSync(D, { recursive: true, force: true })
 rmSync(customDir, { recursive: true, force: true })
+
+// ===== E. 残留空库救援：0.1.6~0.1.12 留下的无标记空库让位于旧库，空库存为 .orphan- 备份 =====
+const E = mkdtempSync(path.join(tmpdir(), 'adopt-e-'))
+process.env.USERPROFILE = E
+makeLegacy(E, '.m10-erp', 'OLD-E')
+mkdirSync(path.join(E, '.dsh-erp', 'data'), { recursive: true })
+const junkPath = path.join(E, '.dsh-erp', 'data', 'erp.db')
+const junk = new DatabaseSync(junkPath)
+// 模拟 0.1.6~0.1.12 首启实际创建的库：全 SCHEMA 建表、只有种子级数据、无版本标记
+junk.exec(`CREATE TABLE IF NOT EXISTS Setting (Key TEXT PRIMARY KEY, Value TEXT, UpdatedAt TEXT)
+;CREATE TABLE IF NOT EXISTS Bill (Id INTEGER PRIMARY KEY, TotalAmount REAL)
+;CREATE TABLE IF NOT EXISTS StockLedger (Id INTEGER PRIMARY KEY)
+;CREATE TABLE IF NOT EXISTS OpeningStock (Id INTEGER PRIMARY KEY)
+;CREATE TABLE IF NOT EXISTS OpeningPartner (Id INTEGER PRIMARY KEY)
+;CREATE TABLE IF NOT EXISTS FinanceBill (Id INTEGER PRIMARY KEY)
+;CREATE TABLE IF NOT EXISTS SettlementAccount (Id INTEGER PRIMARY KEY, OpeningBalance REAL)`)
+junk.close()
+let engE = createEngine({ dataDir: path.join(E, '.dsh-erp', 'data') })
+let markerE = engE.db.prepare('SELECT Value FROM Setting WHERE Key=?').get('adopt.marker')?.Value
+engE.close()
+const hasBackup = readdirSync(path.join(E, '.dsh-erp', 'data')).some(f => f.startsWith('erp.db.orphan-'))
+check('E.空库让位收编 marker=' + markerE, markerE === 'OLD-E')
+check('E.空库留有备份', hasBackup)
+rmSync(E, { recursive: true, force: true })
+
+// ===== F. 残留库带业务数据（无标记但录过单据）→ 绝不收编 =====
+const F = mkdtempSync(path.join(tmpdir(), 'adopt-f-'))
+process.env.USERPROFILE = F
+makeLegacy(F, '.m10-erp', 'OLD-F')
+mkdirSync(path.join(F, '.dsh-erp', 'data'), { recursive: true })
+const curF = new DatabaseSync(path.join(F, '.dsh-erp', 'data', 'erp.db'))
+curF.exec(`CREATE TABLE IF NOT EXISTS Setting (Key TEXT PRIMARY KEY, Value TEXT, UpdatedAt TEXT)
+;CREATE TABLE IF NOT EXISTS Bill (Id INTEGER PRIMARY KEY, Type INTEGER, State INTEGER, TotalAmount REAL)`)
+curF.prepare('INSERT INTO Bill(Id,Type,State,TotalAmount) VALUES(1,1,3,123.45)').run()
+curF.close()
+let engF = createEngine({ dataDir: path.join(F, '.dsh-erp', 'data') })
+let markerF = engF.db.prepare('SELECT Value FROM Setting WHERE Key=?').get('adopt.marker')?.Value
+const billKept = engF.db.prepare('SELECT TotalAmount FROM Bill WHERE Id=1').get()?.TotalAmount
+engF.close()
+check('F.带业务数据的无标记库不收编 marker=' + markerF, markerF === undefined)
+check('F.业务行保留', billKept === 123.45)
+rmSync(F, { recursive: true, force: true })
 
 console.log(fails === 0 ? 'ADOPT_GUARD_ALL_PASS' : 'ADOPT_GUARD_FAILURES=' + fails)
