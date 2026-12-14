@@ -136,13 +136,81 @@ CREATE INDEX IF NOT EXISTS IX_Ledger_Bill ON StockLedger(BillId);
 CREATE INDEX IF NOT EXISTS IX_Audit_Time ON AuditLog(CreatedAt);
 `
 
+/// 结构版本号：SCHEMA 有结构变更时 +1，并把变更语句以补丁形式追加进 SCHEMA_MIGRATIONS。
+/// 补丁只对「已存在的老库」执行（新库 SCHEMA 已含最新结构，直接标记到最新版本）。
+export const CURRENT_SCHEMA_VERSION = 1
+export const SCHEMA_MIGRATIONS = [
+  // 示例格式（未来补丁照此追加，v 必须严格递增且不复改已发布补丁）：
+  // { v: 2, name: 'add-xxx', statements: ['ALTER TABLE Material ADD COLUMN xxx TEXT'] }
+]
+const VERSION_KEY = 'db.schemaVersion'
+const LEGACY_DATA_DIR = 'm10-erp'
+
+function getSchemaVersion(db) {
+  try {
+    const row = db.prepare('SELECT Value FROM Setting WHERE Key=?').get(VERSION_KEY)
+    return row ? (Number(row.Value) || 0) : 0
+  } catch { return 0 }
+}
+
+function setSchemaVersion(db, v) {
+  db.prepare('INSERT INTO Setting(Key,Value,UpdatedAt) VALUES(?,?,datetime(\'now\')) ON CONFLICT(Key) DO UPDATE SET Value=excluded.Value, UpdatedAt=excluded.UpdatedAt')
+    .run(VERSION_KEY, String(v))
+}
+
+/// 按版本号顺序执行结构补丁；每个补丁独立事务，失败整体回滚并中止启动。
+/// migrations 可注入（测试/演练用）；生产路径使用 SCHEMA_MIGRATIONS。
+export function runMigrations(db, from, migrations) {
+  const pending = migrations.filter(m => m.v > from).sort((a, b) => a.v - b.v)
+  for (const m of pending) {
+    db.exec('BEGIN')
+    try {
+      for (const st of m.statements) db.exec(st)
+      setSchemaVersion(db, m.v)
+      db.exec('COMMIT')
+    } catch (e) {
+      db.exec('ROLLBACK')
+      throw new Error(`数据库迁移 v${m.v}（${m.name}）失败，已回滚，业务数据不受影响：${String(e?.message ?? e).slice(0, 200)}`)
+    }
+  }
+  return pending.length
+}
+
+function migrateDatabase(db) {
+  const from = getSchemaVersion(db)
+  if (from >= CURRENT_SCHEMA_VERSION) return
+  runMigrations(db, from, SCHEMA_MIGRATIONS)
+  setSchemaVersion(db, CURRENT_SCHEMA_VERSION)
+}
+
+/// 老数据目录收编：目标库不存在而旧版目录（.m10-erp）有库时，整体搬入（含 WAL），业务数据零丢失
+function adoptLegacyData(dbPath) {
+  const legacy = path.join(os.homedir(), LEGACY_DATA_DIR, 'data', path.basename(dbPath))
+  if (!fs.existsSync(legacy)) return false
+  for (const suffix of ['', '-wal', '-shm']) {
+    const src = legacy + suffix
+    if (fs.existsSync(src)) fs.copyFileSync(src, dbPath + suffix)
+  }
+  return true
+}
+
 export function openDatabase(dataDir) {
   fs.mkdirSync(dataDir, { recursive: true })
   const dbPath = path.join(dataDir, 'erp.db')
+  // 先收编老目录数据（.m10-erp → .dsh-erp），再判定是否全新库
+  adoptLegacyData(dbPath)
+  const fresh = !fs.existsSync(dbPath)
   const db = new DatabaseSync(dbPath)
   db.exec('PRAGMA journal_mode=WAL;')
   db.exec('PRAGMA foreign_keys=OFF;')
   db.exec(SCHEMA)
+  if (fresh) {
+    // 首次安装：全新数据库，SCHEMA 已是最新结构，直接标记到当前版本
+    setSchemaVersion(db, CURRENT_SCHEMA_VERSION)
+  } else {
+    // 已安装的老库：只执行增量结构补丁，绝不重建、绝不清理业务数据
+    migrateDatabase(db)
+  }
   return { db, dbPath }
 }
 

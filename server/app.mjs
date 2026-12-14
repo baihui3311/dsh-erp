@@ -2,7 +2,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { openDatabase, closeDatabase, resolveDataDir } from './db.mjs'
-import { seedIfEmpty } from './seed.mjs'
+import { seedIfEmpty, upgradeSeeds } from './seed.mjs'
 import {
   ApiError, fail, localized, nowIso, todayInTz, currentPeriodInTz,
   setDisplayTimeZone, displayTimeZone, parseCsv, traceId
@@ -60,7 +60,9 @@ function getSettingRaw(db, key) {
 export function createEngine(config = {}) {
   const dataDir = resolveDataDir(config)
   const { db, dbPath } = openDatabase(dataDir)
+  // 全量种子仅全新库执行；增量种子（权限码/字典项/规则默认值）每次启动幂等补齐，不触碰业务数据
   seedIfEmpty(db, { today: todayInTz(null) })
+  upgradeSeeds(db)
 
   const engine = {
     db, dbPath, dataDir,

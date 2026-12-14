@@ -188,3 +188,14 @@ export function seedIfEmpty(db, { adminPassword = '', today } = {}) {
   for (const [k, v] of defSettings) insSetting.run(k, v, nowIso())
   return true
 }
+
+/// 增量种子：每次启动都执行（与 seedIfEmpty 的「全新库全量种子」互补）。
+/// 用 INSERT OR IGNORE 保证幂等——只补齐新版本新增的权限码 / 字典项 / 规则默认值，
+/// 绝不触碰、覆盖或清理任何既有业务数据。
+export function upgradeSeeds(db) {
+  const insPerm = db.prepare('INSERT OR IGNORE INTO Permission(Code,Name,Kind) VALUES(?,?,?)')
+  for (const [code, name, kind] of PERMISSIONS) insPerm.run(code, name, kind)
+  const insSetting = db.prepare('INSERT OR IGNORE INTO Setting(Key,Value,UpdatedAt) VALUES(?,?,datetime(\'now\'))')
+  insSetting.run('batch.rule', JSON.stringify({ prefix: '', dateFormat: 'YYYYMMDD', seqDigits: 4 }))
+  // 未来版本新增的种子项在此追加（保持幂等：OR IGNORE / 按编码查重）
+}
