@@ -19,10 +19,6 @@ export function SettingsView() {
   const lang = useLang()
   const setLang = useSetLang()
   const [timezones, setTimezones] = useState<{ id: string; ianaId: string; displayName: string; baseUtcOffset: string; isSystem: boolean }[]>([])
-  const [passOpen, setPassOpen] = useState(false)
-  const [currentPasscode, setCurrentPasscode] = useState('')
-  const [newPasscode, setNewPasscode] = useState('')
-  const [passError, setPassError] = useState('')
   const [note, setNote] = useState('')
 
   useEffect(() => {
@@ -43,19 +39,8 @@ export function SettingsView() {
     } catch (e) { setBkError(e instanceof ApiError ? e.message : '备份失败') } finally { setBusyBk(false) }
   }
 
-  async function changePasscode() {
-    setPassError('')
-    if (newPasscode && newPasscode.length < 6) { setPassError(t.sys.passcodeMin); return }
-    try {
-      await http.postVoid('/session/passcode', { currentPasscode: currentPasscode || null, newPasscode: newPasscode || null })
-      setPassOpen(false)
-      setCurrentPasscode(''); setNewPasscode('')
-      setNote(lang === 'zh-CN' ? '口令已更新' : 'Passcode updated')
-    } catch (e) { setPassError(e instanceof ApiError ? e.message : '失败') }
-  }
-
   return (
-    <DshPage title={t.sys.settings} sub={`${t.sys.language} · ${t.sys.tz} · ${t.sys.security} · ${t.sys.data}`}>
+    <DshPage title={t.sys.settings} sub={`${t.sys.language} · ${t.sys.tz} · ${t.sys.data}`}>
       {note ? <DshBanner tone="b">{note}</DshBanner> : null}
 
       <div className="dsh-card" style={{ marginBottom: 12 }}>
@@ -88,16 +73,6 @@ export function SettingsView() {
       </div>
 
       <div className="dsh-card" style={{ marginBottom: 12 }}>
-        <div className="dsh-card-h"><h3>{t.sys.security}</h3></div>
-        <div className="dsh-card-b">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <span style={{ width: 180, color: 'var(--fde-color-text-2)' }}>{t.sys.passcode}</span>
-            <DshButton onClick={() => { setPassOpen(true); setPassError('') }}>{t.sys.change}</DshButton>
-          </div>
-        </div>
-      </div>
-
-      <div className="dsh-card" style={{ marginBottom: 12 }}>
         <div className="dsh-card-h"><h3>{t.sys.data}</h3>
           <div className="x"><DshButton variant="primary" disabled={busyBk} onClick={() => void doBackup()}>{t.sys.backup}</DshButton></div>
         </div>
@@ -120,13 +95,6 @@ export function SettingsView() {
           </table>
         </div>
       </div>
-
-      <DshDialog open={passOpen} title={t.sys.change} subtitle={t.sys.passcode} onClose={() => setPassOpen(false)}
-        footer={<><DshButton onClick={() => setPassOpen(false)}>{t.common.cancel}</DshButton><DshButton variant="primary" onClick={() => void changePasscode()}>{t.common.confirm}</DshButton></>}>
-        {passError ? <DshBanner tone="r">{passError}</DshBanner> : null}
-        <DshField label={t.sys.passcode}><DshInput type="password" value={currentPasscode} onChange={setCurrentPasscode} placeholder="current" /></DshField>
-        <DshField label={`${t.sys.passcode}（new，空=清除）`}><DshInput type="password" value={newPasscode} onChange={setNewPasscode} placeholder="≥6" /></DshField>
-      </DshDialog>
     </DshPage>
   )
 }

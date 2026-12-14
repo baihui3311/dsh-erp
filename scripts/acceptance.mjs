@@ -43,16 +43,12 @@ const period = today.slice(0, 7).replace('-', '')
 
 // ============ S1 鉴权 ============
 {
+  // 锁屏已退役：无口令模式，任意口令解锁恒成功（静默取令牌通道）
   const un0 = await call('POST', '/session/unlock', { passcode: '' })
-  await call('POST', '/session/passcode', { currentPasscode: null, newPasscode: 'demo123' }, un0.json.token)
-  const bad = await call('POST', '/session/unlock', { passcode: 'wrong-xyz' })
-  ck('S1 错误口令 401', bad.status === 401 && bad.json.code === 'AUTH_FAILED')
-  const good = await call('POST', '/session/unlock', { passcode: 'demo123' })
-  ck('S1 正确口令解锁', good.status === 200)
-  await call('POST', '/session/passcode', { currentPasscode: 'demo123', newPasscode: null }, good.json.token)
-  const un = await call('POST', '/session/unlock', { passcode: '' })
-  ck('S1 管理员解锁', un.status === 200 && !!un.json.token)
-  var admin = un.json.token
+  ck('S1 管理员解锁', un0.status === 200 && !!un0.json.token)
+  const any = await call('POST', '/session/unlock', { passcode: 'anything-goes' })
+  ck('S1 无口令模式任意口令解锁', any.status === 200 && !!any.json.token)
+  var admin = un0.json.token
   const noauth = await call('GET', '/materials', undefined, null)
   ck('S1 无令牌 401', noauth.status === 401)
   const login = await call('POST', '/auth/login', { userName: 'viewer', password: '' })

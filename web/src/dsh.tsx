@@ -9,8 +9,8 @@ export function DshButton({ variant = 'ghost', disabled, onClick, children, titl
   return <button className={`dsh-btn ${cls}`} disabled={disabled} title={title} onClick={onClick}>{children}</button>
 }
 
-export function DshInput({ value, onChange, placeholder, type = 'text', width, onEnter, disabled }: {
-  value: string; onChange: (v: string) => void; placeholder?: string; type?: string; width?: number; onEnter?: () => void; disabled?: boolean
+export function DshInput({ value, onChange, placeholder, type = 'text', width, onEnter, onBlur, disabled }: {
+  value: string; onChange: (v: string) => void; placeholder?: string; type?: string; width?: number; onEnter?: () => void; onBlur?: () => void; disabled?: boolean
 }) {
   return (
     <input
@@ -18,6 +18,7 @@ export function DshInput({ value, onChange, placeholder, type = 'text', width, o
       style={width ? { width } : undefined}
       onChange={e => onChange(e.target.value)}
       onKeyDown={e => { if (e.key === 'Enter') onEnter?.() }}
+      onBlur={onBlur}
     />
   )
 }

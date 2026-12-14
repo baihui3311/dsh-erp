@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { BrowserRouter, HashRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { LockScreen } from './views/LockScreen'
+import { useSession, useDisplayTimeZone } from './session'
 import { AiBoard } from './views/AiBoard'
 import { Bills } from './views/Bills'
 import { FinanceBills } from './views/Finance'
@@ -9,7 +9,6 @@ import { SettingsView, PeriodsView, AuditView } from './views/System'
 import { MasterPage, DictsView, BatchRuleView } from './views/Masters'
 import { OpeningWizard } from './views/Opening'
 import { ReportsView } from './views/Reports'
-import { useSession } from './session'
 import { useI18n, type Zh } from './i18n'
 import { systemTzId, tzOffsetLabel, useDisplayTimeZone } from './tz'
 
@@ -100,7 +99,7 @@ function AiRailIcon() {
 const MENU_OPEN_KEY = 'jxc.menu.open'
 
 function Shell({ children }: { children: React.ReactNode }) {
-  const { lock, saveSettings, settings } = useSession()
+  const { saveSettings, settings } = useSession()
   const { lang, setLang, t } = useI18n()
   const location = useLocation()
   const items = navItems(t)
@@ -174,7 +173,6 @@ function Shell({ children }: { children: React.ReactNode }) {
             <button className="dsh-btn sm" style={{ border: 0 }} onClick={() => setLang(lang === 'zh-CN' ? 'en-US' : 'zh-CN')}>
               {lang === 'zh-CN' ? <>中 | <b>EN</b></> : <><b>中</b> | EN</>}
             </button>
-            <button className="dsh-btn sm" onClick={() => { void saveSettings({}); lock() }}>{t.common.lock}</button>
             <Link to="/system/settings"><button className="dsh-btn sm">{t.common.settings}</button></Link>
           </div>
         </div>
@@ -228,7 +226,6 @@ export function App() {
   const { status } = useSession()
   useDisplayTimeZone()
   if (status === 'boot') return null
-  if (status === 'locked') return <LockScreen />
   const Router = (globalThis as any).__DSH_PLUGIN__ ? HashRouter : BrowserRouter
   return (
     <Router>

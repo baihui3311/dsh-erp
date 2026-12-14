@@ -193,15 +193,6 @@ body{background:var(--fde-color-bg);color:var(--fde-color-text);font-family:var(
   body.printing-list .content h2{font-size:16px}
 }
 
-/* 锁屏 */
-.lock{position:fixed;inset:0;z-index:300;background:linear-gradient(180deg,#0f1115,#1b1e24);color:#fff;display:grid;place-items:center;text-align:center}
-.lock .clock{font-size:56px;font-weight:600;letter-spacing:.02em}
-.lock .tz{font-size:13px;color:#9aa2ae;margin-top:6px}
-.lock .row{display:flex;gap:10px;justify-content:center;margin-top:24px}
-.lock input{height:36px;width:220px;padding:0 12px;border-radius:var(--fde-radius-xs);border:1px solid #3a3f46;background:#17191d;color:#fff;font-size:14px}
-.lock input:focus{outline:none;border-color:var(--fde-color-primary)}
-.lock .err{color:var(--fde-color-danger);font-size:12px;margin-top:10px;min-height:16px}
-
 /* toast */
 .toast{background:var(--fde-color-ink);color:#fff;font-size:13px;padding:10px 16px;border-radius:var(--fde-radius-xs);box-shadow:var(--fde-shadow);max-width:420px}
 

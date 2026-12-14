@@ -32,6 +32,8 @@ dbB1.prepare('DELETE FROM Setting WHERE Key=?').run('db.schemaVersion')
 dbB1.prepare(`INSERT INTO Material(Code,Name,BaseUnitId,TaxRate,IsActive,CreatedAt)
   SELECT 'M-LEGACY-01', '升版前老物料', Id, 13, 1, '2026-01-01T00:00:00' FROM UnitOfMeasure LIMIT 1`).run()
 const legacyRow = dbB1.prepare('SELECT Id FROM Material WHERE Code=?').get('M-LEGACY-01')
+// 模拟锁屏时代遗留的口令哈希：v2 迁移补丁应将其清除
+dbB1.prepare(`INSERT INTO Setting(Key,Value,UpdatedAt) VALUES('security.passcodeHash','legacy-hash','2026-01-01')`).run()
 closeDatabase(dbB1)
 
 const engB2 = createEngine({ dataDir: dirB })
@@ -40,6 +42,8 @@ const verB = dbB2.prepare('SELECT Value FROM Setting WHERE Key=?').get('db.schem
 check('upgrade.versionStamps=' + verB?.Value, Number(verB?.Value) === CURRENT_SCHEMA_VERSION)
 const legacyAfter = dbB2.prepare('SELECT Code, Name FROM Material WHERE Code=?').get('M-LEGACY-01')
 check('upgrade.businessRetained', !!legacyAfter && legacyAfter.Name === '升版前老物料')
+const passHashAfter = dbB2.prepare('SELECT Value FROM Setting WHERE Key=?').get('security.passcodeHash')
+check('upgrade.passcodeHashWiped', !passHashAfter)
 const dictCount = dbB2.prepare('SELECT COUNT(*) n FROM Dictionary').get().n
 check('upgrade.dictCountStable=' + dictCount, dictCount === beforeDicts)
 // 幂等：二次升版不报错、数据不变

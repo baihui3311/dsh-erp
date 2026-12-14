@@ -138,10 +138,9 @@ CREATE INDEX IF NOT EXISTS IX_Audit_Time ON AuditLog(CreatedAt);
 
 /// 结构版本号：SCHEMA 有结构变更时 +1，并把变更语句以补丁形式追加进 SCHEMA_MIGRATIONS。
 /// 补丁只对「已存在的老库」执行（新库 SCHEMA 已含最新结构，直接标记到最新版本）。
-export const CURRENT_SCHEMA_VERSION = 1
+export const CURRENT_SCHEMA_VERSION = 2
 export const SCHEMA_MIGRATIONS = [
-  // 示例格式（未来补丁照此追加，v 必须严格递增且不复改已发布补丁）：
-  // { v: 2, name: 'add-xxx', statements: ['ALTER TABLE Material ADD COLUMN xxx TEXT'] }
+  { v: 2, name: 'retire-lock-passcode', statements: ["DELETE FROM Setting WHERE Key='security.passcodeHash'"] }
 ]
 const VERSION_KEY = 'db.schemaVersion'
 // 老数据目录候选：带点的 .m10-erp 是真实旧目录；不带点的 m10-erp 兼容更早的误写

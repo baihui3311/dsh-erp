@@ -1,4 +1,4 @@
-// API 客户端：Bearer + Accept-Language + 401 静默解锁/唤起锁屏
+// API 客户端：Bearer + Accept-Language + 401 静默解锁重试
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string, public traceId?: string) {
     super(message)
@@ -8,7 +8,6 @@ export class ApiError extends Error {
 
 let token: string | null = localStorage.getItem('jxc.token')
 let lang: 'zh-CN' | 'en-US' = (localStorage.getItem('jxc.lang') as 'zh-CN' | 'en-US') || 'zh-CN'
-let onExpired: (() => void) | null = null
 
 export function setToken(t: string | null) {
   token = t
@@ -19,7 +18,6 @@ export function getToken() { return token }
 export function hasToken() { return !!token }
 export function setLang(l: 'zh-CN' | 'en-US') { lang = l; localStorage.setItem('jxc.lang', l) }
 export function currentLang() { return lang }
-export function onAuthExpired(fn: () => void) { onExpired = fn }
 
 // 插件 API 前缀是固定常量（server/index.js ROUTE_PREFIX_DEFAULT）。
 // 新版宿主的面板窗口可能拿不到 currentScript 推导基址，此处必须有兜底。
@@ -34,7 +32,6 @@ async function send<T>(method: string, path: string, body?: unknown, retry = tru
   if (res.status === 401 && retry && !path.startsWith('/auth/') && !path.startsWith('/session/')) {
     const ok = await silentUnlock()
     if (ok) return send<T>(method, path, body, false)
-    onExpired?.()
   }
   if (!res.ok) {
     let code = `HTTP_${res.status}`
@@ -89,16 +86,13 @@ export const http = {
   }
 }
 
-// 单用户静默解锁：无口令或口令在内存中时自动取新令牌
-let memoryPasscode: string | null = null
-export function rememberPasscode(p: string | null) { memoryPasscode = p }
-
+// 静默解锁：单机无口令模式下向服务端换新令牌（锁屏退役后仅作 401 自愈与启动取令牌）
 export async function silentUnlock(): Promise<boolean> {
   try {
     const res = await fetch(baseOf() + '/session/unlock', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ passcode: memoryPasscode ?? '' })
+      body: JSON.stringify({ passcode: '' })
     })
     if (!res.ok) return false
     const data = await res.json()

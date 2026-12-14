@@ -1,9 +1,9 @@
-/*! dsh-plugin-m10-erp client v0.1.14 - React from host require */
+/*! dsh-plugin-m10-erp client v0.1.15 - React from host require */
 (function () {
   try {
     if (true) {
       const st = document.createElement('style')
-      st.textContent = "/* DSH 1.0 令牌与应用样式（本地 Dsh* 组件层实现） */\n:root{\n  --fde-color-bg:#f2f3f5; --fde-color-surface:#ffffff; --fde-color-ink:#0f1115;\n  --fde-color-text:#171a1d; --fde-color-text-2:#5c6470; --fde-color-text-3:#8a919c;\n  --fde-color-border:#e4e7eb; --fde-color-line:rgba(126,134,142,.16);\n  --fde-color-primary:#2f6fed; --fde-color-primary-deep:#1d4fd7; --fde-color-primary-soft:#e8f0ff;\n  --fde-color-success:#0f9960; --fde-color-success-soft:#e6f5ee;\n  --fde-color-warning:#b25e09; --fde-color-warning-soft:#fdf1e3;\n  --fde-color-danger:#d64545; --fde-color-danger-soft:#fdeaea;\n  --fde-color-action:#17181c; --fde-color-control:#f2f3f5;\n  --fde-radius:16px; --fde-radius-sm:12px; --fde-radius-xs:8px;\n  --fde-font:-apple-system,BlinkMacSystemFont,\"SF Pro Text\",\"PingFang SC\",\"Segoe UI\",\"Microsoft YaHei\",sans-serif;\n  --fde-mono:\"SF Mono\",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;\n  --fde-shadow:0 8px 24px rgba(15,17,21,.14),0 1px 2px rgba(15,17,21,.08);\n}\n*{box-sizing:border-box;margin:0;padding:0}\nbody{background:var(--fde-color-bg);color:var(--fde-color-text);font-family:var(--fde-font);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}\n.fde-root:not(.m10w-app){display:flex;flex-direction:column}\n.fde-num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}\n.mono{font-family:var(--fde-mono)}\n.muted{color:var(--fde-color-text-2)}.faint{color:var(--fde-color-text-3)}\n.blue{color:var(--fde-color-primary)}.green{color:var(--fde-color-success)}.red{color:var(--fde-color-danger)}.amber{color:var(--fde-color-warning)}\n\n/* 布局 */\n.shell{display:flex;min-height:100vh}\n.side{width:192px;flex:none;background:var(--fde-color-surface);border-right:1px solid var(--fde-color-line);padding:14px 10px;display:flex;flex-direction:column;gap:2px}\n.side .brand{display:flex;align-items:center;gap:8px;padding:4px 8px 14px}\n.side .brand .mark{width:26px;height:26px;border-radius:6px;background:var(--fde-color-ink);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}\n.side .brand b{font-size:13.5px;display:block;line-height:1.2}\n.side .brand small{font-size:11.5px;color:var(--fde-color-text-3);font-weight:400}\n.side .grp{display:flex;align-items:center;gap:7px;width:100%;background:none;border:0;cursor:pointer;font:inherit;font-size:15px;font-weight:600;color:var(--fde-color-text);letter-spacing:.02em;padding:10px 8px 6px;text-align:left;border-radius:var(--fde-radius-xs)}\n.side .grp .ic{flex:none;width:16px;height:16px;display:grid;place-items:center;color:var(--fde-color-text-2)}\n.side .grp:hover{background:rgba(126,134,142,.08)}\n.side .grp .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.side .grp .cnt{font-size:11.5px;letter-spacing:0;color:var(--fde-color-text-3);background:rgba(126,134,142,.16);border-radius:999px;padding:1px 6px;font-variant-numeric:tabular-nums}\n.side .grp .chev{flex:none;opacity:.5;transition:transform .16s ease}\n.side .navgrp{display:flex;flex-direction:column;gap:2px}\n.side .navgrp.on .grp .chev{transform:rotate(90deg)}\n.side .navgrp a{padding-left:31px}\n.side .grp.hit::before{content:'';flex:none;width:5px;height:5px;border-radius:50%;background:var(--fde-color-primary)}\n.side-foot{padding:8px 6px;font-size:11px;color:var(--fde-color-text-3);font-variant-numeric:tabular-nums}\n.side a{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--fde-color-text);text-decoration:none;padding:8px 10px;border-radius:var(--fde-radius-xs);position:relative;min-height:38px;white-space:nowrap}\n.side a:hover{background:rgba(126,134,142,.1)}\n.side a.on{background:var(--fde-color-primary-soft);color:var(--fde-color-primary-deep);font-weight:600;box-shadow:inset 3px 0 0 var(--fde-color-primary)}\n.main{flex:1;min-width:0;display:flex;flex-direction:column}\n.topbar{height:52px;background:var(--fde-color-surface);border-bottom:1px solid var(--fde-color-line);display:flex;align-items:center;padding:0 20px;gap:10px;position:sticky;top:0;z-index:40}\n.topbar h1{font-size:16px;font-weight:600}\n.topbar .crumb{font-size:13px;color:var(--fde-color-text-3)}\n.topbar .tools{margin-left:auto;display:flex;gap:8px;align-items:center}\n.content{padding:16px 20px;flex:1}\n\n/* 按钮 32px / 12px 圆角 */\n.dsh-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 16px;border-radius:var(--fde-radius-xs);font-size:14px;border:1px solid var(--fde-color-line);background:var(--fde-color-surface);color:var(--fde-color-text);cursor:pointer}\n.dsh-btn:hover{background:var(--fde-color-control)}\n.dsh-btn.pri{background:var(--fde-color-action);border-color:var(--fde-color-action);color:#fff;font-weight:600}\n.dsh-btn.pri:hover{background:#2c2e34}\n.dsh-btn.dg{color:var(--fde-color-danger);border-color:var(--fde-color-danger)}\n.dsh-btn.tx{border:0;background:none;color:var(--fde-color-primary)}\n.dsh-btn.sm{height:26px;padding:0 10px;font-size:13px}\n.dsh-btn:disabled{opacity:.5;cursor:not-allowed}\n\n/* 控件 */\n.dsh-input,.dsh-select{height:32px;padding:0 10px;border:1px solid #c9ced6;border-radius:var(--fde-radius-xs);background:var(--fde-color-surface);color:var(--fde-color-text);font-size:14px;font-family:var(--fde-font)}\n.dsh-input:focus,.dsh-select:focus{outline:2px solid var(--fde-color-primary-soft);border-color:var(--fde-color-primary)}\n.dsh-fld{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}\n.dsh-fld>label{font-size:13px;color:var(--fde-color-text-2)}\n.dsh-fld .req::after{content:\" *\";color:var(--fde-color-danger)}\n.dsh-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px}\n.dsh-grid.g2{grid-template-columns:repeat(2,1fr)}\n\n/* 卡片 / 分区 */\n.dsh-card{background:var(--fde-color-surface);border:1px solid var(--fde-color-line);border-radius:var(--fde-radius-sm)}\n.dsh-card-h{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--fde-color-line)}\n.dsh-card-h h3{font-size:15px;font-weight:600}\n.dsh-card-h .x{margin-left:auto;display:flex;gap:8px;align-items:center}\n.dsh-card-b{padding:12px 16px}\n.dsh-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}\n.dsh-kpi{background:var(--fde-color-surface);border:1px solid var(--fde-color-line);border-radius:var(--fde-radius-sm);padding:14px 16px}\n.dsh-kpi b{display:block;font-size:23px;font-weight:600;letter-spacing:-.01em}\n.dsh-kpi span{font-size:13px;color:var(--fde-color-text-3)}\n\n/* 筛选/工具栏 */\n.dsh-filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}\n.dsh-filters label{font-size:14px;color:var(--fde-color-text-2)}\n\n/* 表格 13px · 无斑马纹 · 发丝行线 */\n.dsh-tbl{width:100%;border-collapse:collapse;font-size:14px;background:var(--fde-color-surface)}\n.dsh-tbl th{background:#f9fafb;text-align:left;font-weight:500;color:var(--fde-color-text-2);padding:8px 12px;border-bottom:1px solid var(--fde-color-border);white-space:nowrap}\n.dsh-tbl td{padding:8px 12px;border-bottom:1px solid var(--fde-color-line);white-space:nowrap}\n.dsh-tbl tbody tr:last-child td{border-bottom:0}\n.dsh-tbl tbody tr.click{cursor:pointer}\n.dsh-tbl tbody tr.click:hover{background:#fafbfc}\n.dsh-tbl .num{text-align:right;font-variant-numeric:tabular-nums}\n.dsh-tbl .grp td{background:#f9fafb;font-weight:600;color:var(--fde-color-primary-deep)}\n.dsh-tbl tfoot td{background:#f9fafb;font-weight:600;border-top:1px solid var(--fde-color-border)}\n.dsh-tbl tr.row-sel{background:var(--fde-color-primary-soft)}\n.dsh-tbl tr.row-sel:hover{background:var(--fde-color-primary-soft)}\n.dsh-tbl .dsh-chk{width:14px;height:14px;accent-color:var(--fde-color-primary);cursor:pointer}\n.dsh-tbl th.chk,.dsh-tbl td.chk{width:34px;text-align:center}\n.dsh-tbl-wrap{overflow-x:auto;border:1px solid var(--fde-color-line);border-radius:var(--fde-radius-xs)}\n.dsh-empty,.dsh-loading{padding:28px;text-align:center;color:var(--fde-color-text-3);font-size:14px}\n.dsh-pg{display:flex;gap:12px;align-items:center;padding:10px 2px;font-size:13px;color:var(--fde-color-text-3)}\n.dsh-pg b{color:var(--fde-color-primary-deep)}\n.dsh-pg .lnk{color:var(--fde-color-primary);cursor:pointer;user-select:none}\n.dsh-pg .lnk.off{color:var(--fde-color-text-3);cursor:default}\n\n/* 状态胶囊（唯一胶囊） */\n.dsh-tag{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}\n.dsh-tag i{width:6px;height:6px;border-radius:999px}\n.dsh-tag.g{background:#eef0f3;color:var(--fde-color-text-2)}.dsh-tag.g i{background:var(--fde-color-text-2)}\n.dsh-tag.b{background:var(--fde-color-primary-soft);color:var(--fde-color-primary-deep)}.dsh-tag.b i{background:var(--fde-color-primary)}\n.dsh-tag.n{background:var(--fde-color-success-soft);color:var(--fde-color-success)}.dsh-tag.n i{background:var(--fde-color-success)}\n.dsh-tag.a{background:var(--fde-color-warning-soft);color:var(--fde-color-warning)}.dsh-tag.a i{background:var(--fde-color-warning)}\n.dsh-tag.r{background:var(--fde-color-danger-soft);color:var(--fde-color-danger)}.dsh-tag.r i{background:var(--fde-color-danger)}\n\n/* 分段 */\n.dsh-seg{display:inline-flex;gap:2px;background:var(--fde-color-control);border-radius:var(--fde-radius-xs);padding:2px}\n.dsh-seg button{border:0;background:none;font-size:14px;color:var(--fde-color-text-2);padding:4px 14px;border-radius:6px;cursor:pointer;font-family:var(--fde-font)}\n.dsh-seg button.on{background:#fff;color:var(--fde-color-primary-deep);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}\n\n/* 弹层（不 portal，须在 .fde-root 子树） */\n.dsh-mask{position:fixed;inset:0;background:rgba(15,17,21,.32);z-index:80;display:flex;align-items:center;justify-content:center}\n.dsh-mask.right{justify-content:flex-end;align-items:stretch}\n.dsh-dialog{background:var(--fde-color-surface);border-radius:var(--fde-radius-sm);box-shadow:var(--fde-shadow);width:520px;max-width:92vw;max-height:86vh;display:flex;flex-direction:column;overflow:hidden}\n.dsh-dialog.x3{width:min(1040px,92vw);height:min(960px,86vh)}\n.dsh-dialog.x3 .dsh-dbody{flex:1;overflow:auto}\n.dsh-dialog.fill{width:calc(100vw - 252px);max-width:none;height:calc(100vh - 132px);margin-left:60px}\n.dsh-dialog.fill .dsh-dbody{flex:1;overflow:auto}\n.dsh-dialog.w{width:720px}\n.dsh-dh{padding:12px 16px;border-bottom:1px solid var(--fde-color-line);display:flex;align-items:center;gap:8px}\n.dsh-dh b{font-size:15px}\n.dsh-dh small{color:var(--fde-color-text-3);font-size:13px}\n.dsh-dh .x{margin-left:auto;cursor:pointer;color:var(--fde-color-text-3);border:0;background:none;font-size:15px}\n.dsh-dbody{padding:16px;overflow:auto;flex:1}\n.dsh-dfoot{padding:12px 16px;border-top:1px solid var(--fde-color-line);display:flex;gap:8px;justify-content:flex-end}\n.dsh-drawer{width:720px;max-width:92vw;background:var(--fde-color-surface);display:flex;flex-direction:column;box-shadow:var(--fde-shadow)}\n\n/* 横幅 */\n.dsh-banner{border-radius:var(--fde-radius-xs);padding:10px 14px;font-size:14px;margin-bottom:12px;line-height:1.6}\n.dsh-banner.w{background:var(--fde-color-warning-soft);color:var(--fde-color-warning)}\n.dsh-banner.b{background:var(--fde-color-primary-soft);color:var(--fde-color-primary-deep)}\n.dsh-banner.r{background:var(--fde-color-danger-soft);color:var(--fde-color-danger)}\n.dsh-banner .code{opacity:.7;font-size:12px;font-family:var(--fde-mono);margin-left:6px}\n\n/* 图表占位/条形 */\n.dsh-chart{display:flex;align-items:flex-end;gap:8px;height:120px;border:1px solid var(--fde-color-line);border-radius:var(--fde-radius-xs);padding:10px 14px}\n.dsh-chart i{flex:1;background:var(--fde-color-primary);opacity:.72;border-radius:3px 3px 0 0}\n\n/* 打印纸张（独立于令牌：黑白框线） */\n.print-sheet{position:fixed;inset:0;background:#fff;z-index:200;overflow:auto;padding:24px}\n.print-copy{border:1px solid #999;margin:0 auto 24px;max-width:720px;padding:16px 20px;font-family:Georgia,\"SimSun\",serif;color:#111;page-break-after:always}\n.print-copy .lbl{font-size:11px;color:#555;border-left:3px solid #555;padding-left:8px;margin-bottom:6px}\n.print-copy h2{text-align:center;font-size:16px;letter-spacing:.2em}\n.print-copy .m{display:flex;justify-content:space-between;font-size:11px;margin:6px 0}\n.print-copy table{width:100%;border-collapse:collapse;font-size:11px;margin:8px 0}\n.print-copy th,.print-copy td{border:1px solid #999;padding:3px 6px;text-align:center}\n.print-copy .sg{display:flex;justify-content:flex-end;gap:18px;font-size:11px;margin-top:10px}\n.print-copy .pc-head{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:8px}\n.print-copy .pc-head b{font-size:17px;letter-spacing:.14em}\n.print-copy .copy-tag{font-size:11px;border:1px solid #111;padding:1px 8px;letter-spacing:.2em}\n.print-copy .pc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 16px;font-size:12px;margin:8px 0}\n.print-copy .pc-grid .lab{color:#555}\n.print-copy .pc-grid .val{font-weight:600}\n.print-copy .pc-sign{display:flex;justify-content:space-between;font-size:12px;margin-top:16px}\n.dsh-f{font-size:13px;color:var(--fde-color-text-2)}\n\n\n/* ---- 打印：body class 切换模式（比 :has 兼容性更好） ---- */\n/* 三联套打：body.printing-sheet → 只打印 .print-sheet 纸 */\n@media print{\n  body.printing-sheet *{visibility:hidden}\n  body.printing-sheet .print-sheet,\n  body.printing-sheet .print-sheet *{visibility:visible}\n  body.printing-sheet .print-sheet{position:absolute;left:0;top:0;width:100%;height:auto;overflow:visible;z-index:9999}\n  body.printing-sheet .print-copy{page-break-after:always}\n}\n/* 普通列表打印：body.printing-list → 隐藏壳层，只打印内容区 */\n@media print{\n  body.printing-list .side,\n  body.printing-list .topbar,\n  body.printing-list .dsh-filters,\n  body.printing-list .dsh-pg,\n  body.printing-list .no-print,\n  body.printing-list .dsh-dialog,\n  body.printing-list .dsh-mask,\n  body.printing-list .dsh-drawer,\n  body.printing-list .dsh-kpis{display:none!important}\n  body.printing-list{background:#fff}\n  body.printing-list .shell{display:block}\n  body.printing-list .content{padding:0}\n  body.printing-list .dsh-tbl th,\n  body.printing-list .dsh-tbl td{border:1px solid #999}\n  body.printing-list .content h2{font-size:16px}\n}\n\n/* 锁屏 */\n.lock{position:fixed;inset:0;z-index:300;background:linear-gradient(180deg,#0f1115,#1b1e24);color:#fff;display:grid;place-items:center;text-align:center}\n.lock .clock{font-size:56px;font-weight:600;letter-spacing:.02em}\n.lock .tz{font-size:13px;color:#9aa2ae;margin-top:6px}\n.lock .row{display:flex;gap:10px;justify-content:center;margin-top:24px}\n.lock input{height:36px;width:220px;padding:0 12px;border-radius:var(--fde-radius-xs);border:1px solid #3a3f46;background:#17191d;color:#fff;font-size:14px}\n.lock input:focus{outline:none;border-color:var(--fde-color-primary)}\n.lock .err{color:var(--fde-color-danger);font-size:12px;margin-top:10px;min-height:16px}\n\n/* toast */\n.toast{background:var(--fde-color-ink);color:#fff;font-size:13px;padding:10px 16px;border-radius:var(--fde-radius-xs);box-shadow:var(--fde-shadow);max-width:420px}\n\n/* 图标栏（仿 M10 AI 刀具管理）：默认隐藏菜单，LOGO 切换 */\n.rail{width:54px;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0;background:var(--fde-color-surface);border-right:1px solid var(--fde-color-line)}\n.rail-logo{width:30px;height:30px;border-radius:8px;background:var(--fde-color-ink);color:#fff;border:0;cursor:pointer;font-size:11px;font-weight:700;display:grid;place-items:center;letter-spacing:.02em;margin-bottom:6px}\n.rail-item{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--fde-color-text-2);text-decoration:none}\n.rail-item:hover{background:rgba(126,134,142,.12);color:var(--fde-color-text)}\n.rail-item.on{background:var(--fde-color-ink);color:#fff}\n\n/* AI 工作台板 */\n.ai-card{background:var(--fde-color-surface);border:1px solid var(--fde-color-line);border-radius:var(--fde-radius);padding:26px;margin-bottom:16px;text-align:center}\n.ai-greet{font-size:26px;font-weight:700;margin:4px 0 4px}\n.ai-sub{color:var(--fde-color-text-3);font-size:13px;margin:0 0 18px}\n.ai-box{max-width:680px;margin:0 auto;text-align:left;position:relative}\n.ai-input{width:100%;box-sizing:border-box;height:64px;border:1px solid var(--fde-color-line);border-radius:12px;padding:14px;font-size:14px;font-family:inherit;outline:none;background:var(--fde-color-surface);color:var(--fde-color-text)}\n.ai-input:focus{border-color:var(--fde-color-primary)}\n.ai-matches{position:absolute;top:100%;left:0;right:0;margin-top:8px;border:1px solid var(--fde-color-line);border-radius:10px;overflow:hidden;background:var(--fde-color-surface);box-shadow:var(--fde-shadow);z-index:5}\n.ai-match{display:flex;justify-content:space-between;gap:10px;width:100%;padding:9px 12px;border:0;background:none;cursor:pointer;font-size:13.5px;color:var(--fde-color-text);text-align:left}\n.ai-match:hover{background:var(--fde-color-primary-soft)}\n.ai-match small{color:var(--fde-color-text-3)}\n.ai-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}\n.ai-chip{border:1px solid var(--fde-color-line);background:var(--fde-color-surface);border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;color:var(--fde-color-text)}\n.ai-chip:hover{border-color:var(--fde-color-primary);color:var(--fde-color-primary)}\n.ai-overview{border:1px solid var(--fde-color-line);border-radius:var(--fde-radius);background:var(--fde-color-surface);padding:6px 10px}\n\n/* 历史对话下拉（右上角，浮层不挤压布局） */\n.ai-hist{position:absolute;top:calc(100% + 8px);right:0;width:360px;max-height:360px;overflow:auto;background:var(--fde-color-surface);border:1px solid var(--fde-color-line);border-radius:12px;box-shadow:var(--fde-shadow);z-index:8;text-align:left}\n.ai-hist-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--fde-color-line);font-size:12.5px;font-weight:600;color:var(--fde-color-text-2)}\n.ai-hist-clear{border:0;background:none;cursor:pointer;font-size:12px;color:var(--fde-color-primary)}\n.ai-hist-empty{padding:18px 14px;font-size:13px;color:var(--fde-color-text-3);text-align:center}\n.ai-hist-item{display:flex;flex-direction:column;gap:2px;width:100%;padding:10px 14px;border:0;border-bottom:1px solid var(--fde-color-line);background:none;cursor:pointer;text-align:left}\n.ai-hist-item:last-child{border-bottom:0}\n.ai-hist-item:hover{background:var(--fde-color-primary-soft)}\n.ai-hist-q{font-size:13.5px;color:var(--fde-color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.ai-hist-item small{font-size:12px;color:var(--fde-color-text-3)}\n\n/* 历史对话弹窗列表 */\n.ai-hist-list{max-height:340px;overflow:auto;border:1px solid var(--fde-color-line);border-radius:10px}\n\n/* AI 对话任务界面（参考 DSH 会话页） */\n.ai-thread{display:flex;flex-direction:column;gap:14px}\n.ai-u{display:flex;justify-content:flex-end}\n.ai-u .bubble{max-width:70%;background:var(--fde-color-primary-soft);border:1px solid rgba(47,111,237,.25);border-radius:12px;padding:10px 14px;font-size:14px;white-space:pre-wrap}\n.ai-a{display:flex;gap:10px;align-items:flex-start}\n.ai-a .mark{flex:none;width:30px;height:30px;border-radius:8px;background:var(--fde-color-ink);color:#fff;display:grid;place-items:center;font-size:10px;font-weight:700}\n.ai-a .card{flex:1;min-width:0;background:var(--fde-color-surface);border:1px solid var(--fde-color-line);border-radius:12px;padding:12px 14px}\n.ai-stage{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--fde-color-text-2);padding:3px 0}\n.ai-meta{font-size:12px;color:var(--fde-color-text-3);margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}\n.ai-follow{position:sticky;bottom:0;background:var(--fde-color-surface);border:1px solid var(--fde-color-line);border-radius:12px;padding:10px 12px;display:flex;gap:10px;margin-top:14px}\n.ai-sql{background:var(--fde-color-ink);color:#dde6f5;border-radius:8px;padding:10px;font-size:12.5px;overflow:auto;max-height:200px;white-space:pre-wrap;margin:8px 0 0}\n\n/* 弹窗标题栏可拖动 */\n.dsh-dialog .dsh-dh{cursor:move}\n.dsh-dialog .dsh-dh button,\n.dsh-dialog .dsh-dh .x{cursor:pointer}\n"
+      st.textContent = "/* DSH 1.0 令牌与应用样式（本地 Dsh* 组件层实现） */\n:root{\n  --fde-color-bg:#f2f3f5; --fde-color-surface:#ffffff; --fde-color-ink:#0f1115;\n  --fde-color-text:#171a1d; --fde-color-text-2:#5c6470; --fde-color-text-3:#8a919c;\n  --fde-color-border:#e4e7eb; --fde-color-line:rgba(126,134,142,.16);\n  --fde-color-primary:#2f6fed; --fde-color-primary-deep:#1d4fd7; --fde-color-primary-soft:#e8f0ff;\n  --fde-color-success:#0f9960; --fde-color-success-soft:#e6f5ee;\n  --fde-color-warning:#b25e09; --fde-color-warning-soft:#fdf1e3;\n  --fde-color-danger:#d64545; --fde-color-danger-soft:#fdeaea;\n  --fde-color-action:#17181c; --fde-color-control:#f2f3f5;\n  --fde-radius:16px; --fde-radius-sm:12px; --fde-radius-xs:8px;\n  --fde-font:-apple-system,BlinkMacSystemFont,\"SF Pro Text\",\"PingFang SC\",\"Segoe UI\",\"Microsoft YaHei\",sans-serif;\n  --fde-mono:\"SF Mono\",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;\n  --fde-shadow:0 8px 24px rgba(15,17,21,.14),0 1px 2px rgba(15,17,21,.08);\n}\n*{box-sizing:border-box;margin:0;padding:0}\nbody{background:var(--fde-color-bg);color:var(--fde-color-text);font-family:var(--fde-font);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}\n.fde-root:not(.m10w-app){display:flex;flex-direction:column}\n.fde-num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}\n.mono{font-family:var(--fde-mono)}\n.muted{color:var(--fde-color-text-2)}.faint{color:var(--fde-color-text-3)}\n.blue{color:var(--fde-color-primary)}.green{color:var(--fde-color-success)}.red{color:var(--fde-color-danger)}.amber{color:var(--fde-color-warning)}\n\n/* 布局 */\n.shell{display:flex;min-height:100vh}\n.side{width:192px;flex:none;background:var(--fde-color-surface);border-right:1px solid var(--fde-color-line);padding:14px 10px;display:flex;flex-direction:column;gap:2px}\n.side .brand{display:flex;align-items:center;gap:8px;padding:4px 8px 14px}\n.side .brand .mark{width:26px;height:26px;border-radius:6px;background:var(--fde-color-ink);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}\n.side .brand b{font-size:13.5px;display:block;line-height:1.2}\n.side .brand small{font-size:11.5px;color:var(--fde-color-text-3);font-weight:400}\n.side .grp{display:flex;align-items:center;gap:7px;width:100%;background:none;border:0;cursor:pointer;font:inherit;font-size:15px;font-weight:600;color:var(--fde-color-text);letter-spacing:.02em;padding:10px 8px 6px;text-align:left;border-radius:var(--fde-radius-xs)}\n.side .grp .ic{flex:none;width:16px;height:16px;display:grid;place-items:center;color:var(--fde-color-text-2)}\n.side .grp:hover{background:rgba(126,134,142,.08)}\n.side .grp .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.side .grp .cnt{font-size:11.5px;letter-spacing:0;color:var(--fde-color-text-3);background:rgba(126,134,142,.16);border-radius:999px;padding:1px 6px;font-variant-numeric:tabular-nums}\n.side .grp .chev{flex:none;opacity:.5;transition:transform .16s ease}\n.side .navgrp{display:flex;flex-direction:column;gap:2px}\n.side .navgrp.on .grp .chev{transform:rotate(90deg)}\n.side .navgrp a{padding-left:31px}\n.side .grp.hit::before{content:'';flex:none;width:5px;height:5px;border-radius:50%;background:var(--fde-color-primary)}\n.side-foot{padding:8px 6px;font-size:11px;color:var(--fde-color-text-3);font-variant-numeric:tabular-nums}\n.side a{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--fde-color-text);text-decoration:none;padding:8px 10px;border-radius:var(--fde-radius-xs);position:relative;min-height:38px;white-space:nowrap}\n.side a:hover{background:rgba(126,134,142,.1)}\n.side a.on{background:var(--fde-color-primary-soft);color:var(--fde-color-primary-deep);font-weight:600;box-shadow:inset 3px 0 0 var(--fde-color-primary)}\n.main{flex:1;min-width:0;display:flex;flex-direction:column}\n.topbar{height:52px;background:var(--fde-color-surface);border-bottom:1px solid var(--fde-color-line);display:flex;align-items:center;padding:0 20px;gap:10px;position:sticky;top:0;z-index:40}\n.topbar h1{font-size:16px;font-weight:600}\n.topbar .crumb{font-size:13px;color:var(--fde-color-text-3)}\n.topbar .tools{margin-left:auto;display:flex;gap:8px;align-items:center}\n.content{padding:16px 20px;flex:1}\n\n/* 按钮 32px / 12px 圆角 */\n.dsh-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 16px;border-radius:var(--fde-radius-xs);font-size:14px;border:1px solid var(--fde-color-line);background:var(--fde-color-surface);color:var(--fde-color-text);cursor:pointer}\n.dsh-btn:hover{background:var(--fde-color-control)}\n.dsh-btn.pri{background:var(--fde-color-action);border-color:var(--fde-color-action);color:#fff;font-weight:600}\n.dsh-btn.pri:hover{background:#2c2e34}\n.dsh-btn.dg{color:var(--fde-color-danger);border-color:var(--fde-color-danger)}\n.dsh-btn.tx{border:0;background:none;color:var(--fde-color-primary)}\n.dsh-btn.sm{height:26px;padding:0 10px;font-size:13px}\n.dsh-btn:disabled{opacity:.5;cursor:not-allowed}\n\n/* 控件 */\n.dsh-input,.dsh-select{height:32px;padding:0 10px;border:1px solid #c9ced6;border-radius:var(--fde-radius-xs);background:var(--fde-color-surface);color:var(--fde-color-text);font-size:14px;font-family:var(--fde-font)}\n.dsh-input:focus,.dsh-select:focus{outline:2px solid var(--fde-color-primary-soft);border-color:var(--fde-color-primary)}\n.dsh-fld{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}\n.dsh-fld>label{font-size:13px;color:var(--fde-color-text-2)}\n.dsh-fld .req::after{content:\" *\";color:var(--fde-color-danger)}\n.dsh-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px}\n.dsh-grid.g2{grid-template-columns:repeat(2,1fr)}\n\n/* 卡片 / 分区 */\n.dsh-card{background:var(--fde-color-surface);border:1px solid var(--fde-color-line);border-radius:var(--fde-radius-sm)}\n.dsh-card-h{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--fde-color-line)}\n.dsh-card-h h3{font-size:15px;font-weight:600}\n.dsh-card-h .x{margin-left:auto;display:flex;gap:8px;align-items:center}\n.dsh-card-b{padding:12px 16px}\n.dsh-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}\n.dsh-kpi{background:var(--fde-color-surface);border:1px solid var(--fde-color-line);border-radius:var(--fde-radius-sm);padding:14px 16px}\n.dsh-kpi b{display:block;font-size:23px;font-weight:600;letter-spacing:-.01em}\n.dsh-kpi span{font-size:13px;color:var(--fde-color-text-3)}\n\n/* 筛选/工具栏 */\n.dsh-filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}\n.dsh-filters label{font-size:14px;color:var(--fde-color-text-2)}\n\n/* 表格 13px · 无斑马纹 · 发丝行线 */\n.dsh-tbl{width:100%;border-collapse:collapse;font-size:14px;background:var(--fde-color-surface)}\n.dsh-tbl th{background:#f9fafb;text-align:left;font-weight:500;color:var(--fde-color-text-2);padding:8px 12px;border-bottom:1px solid var(--fde-color-border);white-space:nowrap}\n.dsh-tbl td{padding:8px 12px;border-bottom:1px solid var(--fde-color-line);white-space:nowrap}\n.dsh-tbl tbody tr:last-child td{border-bottom:0}\n.dsh-tbl tbody tr.click{cursor:pointer}\n.dsh-tbl tbody tr.click:hover{background:#fafbfc}\n.dsh-tbl .num{text-align:right;font-variant-numeric:tabular-nums}\n.dsh-tbl .grp td{background:#f9fafb;font-weight:600;color:var(--fde-color-primary-deep)}\n.dsh-tbl tfoot td{background:#f9fafb;font-weight:600;border-top:1px solid var(--fde-color-border)}\n.dsh-tbl tr.row-sel{background:var(--fde-color-primary-soft)}\n.dsh-tbl tr.row-sel:hover{background:var(--fde-color-primary-soft)}\n.dsh-tbl .dsh-chk{width:14px;height:14px;accent-color:var(--fde-color-primary);cursor:pointer}\n.dsh-tbl th.chk,.dsh-tbl td.chk{width:34px;text-align:center}\n.dsh-tbl-wrap{overflow-x:auto;border:1px solid var(--fde-color-line);border-radius:var(--fde-radius-xs)}\n.dsh-empty,.dsh-loading{padding:28px;text-align:center;color:var(--fde-color-text-3);font-size:14px}\n.dsh-pg{display:flex;gap:12px;align-items:center;padding:10px 2px;font-size:13px;color:var(--fde-color-text-3)}\n.dsh-pg b{color:var(--fde-color-primary-deep)}\n.dsh-pg .lnk{color:var(--fde-color-primary);cursor:pointer;user-select:none}\n.dsh-pg .lnk.off{color:var(--fde-color-text-3);cursor:default}\n\n/* 状态胶囊（唯一胶囊） */\n.dsh-tag{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}\n.dsh-tag i{width:6px;height:6px;border-radius:999px}\n.dsh-tag.g{background:#eef0f3;color:var(--fde-color-text-2)}.dsh-tag.g i{background:var(--fde-color-text-2)}\n.dsh-tag.b{background:var(--fde-color-primary-soft);color:var(--fde-color-primary-deep)}.dsh-tag.b i{background:var(--fde-color-primary)}\n.dsh-tag.n{background:var(--fde-color-success-soft);color:var(--fde-color-success)}.dsh-tag.n i{background:var(--fde-color-success)}\n.dsh-tag.a{background:var(--fde-color-warning-soft);color:var(--fde-color-warning)}.dsh-tag.a i{background:var(--fde-color-warning)}\n.dsh-tag.r{background:var(--fde-color-danger-soft);color:var(--fde-color-danger)}.dsh-tag.r i{background:var(--fde-color-danger)}\n\n/* 分段 */\n.dsh-seg{display:inline-flex;gap:2px;background:var(--fde-color-control);border-radius:var(--fde-radius-xs);padding:2px}\n.dsh-seg button{border:0;background:none;font-size:14px;color:var(--fde-color-text-2);padding:4px 14px;border-radius:6px;cursor:pointer;font-family:var(--fde-font)}\n.dsh-seg button.on{background:#fff;color:var(--fde-color-primary-deep);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}\n\n/* 弹层（不 portal，须在 .fde-root 子树） */\n.dsh-mask{position:fixed;inset:0;background:rgba(15,17,21,.32);z-index:80;display:flex;align-items:center;justify-content:center}\n.dsh-mask.right{justify-content:flex-end;align-items:stretch}\n.dsh-dialog{background:var(--fde-color-surface);border-radius:var(--fde-radius-sm);box-shadow:var(--fde-shadow);width:520px;max-width:92vw;max-height:86vh;display:flex;flex-direction:column;overflow:hidden}\n.dsh-dialog.x3{width:min(1040px,92vw);height:min(960px,86vh)}\n.dsh-dialog.x3 .dsh-dbody{flex:1;overflow:auto}\n.dsh-dialog.fill{width:calc(100vw - 252px);max-width:none;height:calc(100vh - 132px);margin-left:60px}\n.dsh-dialog.fill .dsh-dbody{flex:1;overflow:auto}\n.dsh-dialog.w{width:720px}\n.dsh-dh{padding:12px 16px;border-bottom:1px solid var(--fde-color-line);display:flex;align-items:center;gap:8px}\n.dsh-dh b{font-size:15px}\n.dsh-dh small{color:var(--fde-color-text-3);font-size:13px}\n.dsh-dh .x{margin-left:auto;cursor:pointer;color:var(--fde-color-text-3);border:0;background:none;font-size:15px}\n.dsh-dbody{padding:16px;overflow:auto;flex:1}\n.dsh-dfoot{padding:12px 16px;border-top:1px solid var(--fde-color-line);display:flex;gap:8px;justify-content:flex-end}\n.dsh-drawer{width:720px;max-width:92vw;background:var(--fde-color-surface);display:flex;flex-direction:column;box-shadow:var(--fde-shadow)}\n\n/* 横幅 */\n.dsh-banner{border-radius:var(--fde-radius-xs);padding:10px 14px;font-size:14px;margin-bottom:12px;line-height:1.6}\n.dsh-banner.w{background:var(--fde-color-warning-soft);color:var(--fde-color-warning)}\n.dsh-banner.b{background:var(--fde-color-primary-soft);color:var(--fde-color-primary-deep)}\n.dsh-banner.r{background:var(--fde-color-danger-soft);color:var(--fde-color-danger)}\n.dsh-banner .code{opacity:.7;font-size:12px;font-family:var(--fde-mono);margin-left:6px}\n\n/* 图表占位/条形 */\n.dsh-chart{display:flex;align-items:flex-end;gap:8px;height:120px;border:1px solid var(--fde-color-line);border-radius:var(--fde-radius-xs);padding:10px 14px}\n.dsh-chart i{flex:1;background:var(--fde-color-primary);opacity:.72;border-radius:3px 3px 0 0}\n\n/* 打印纸张（独立于令牌：黑白框线） */\n.print-sheet{position:fixed;inset:0;background:#fff;z-index:200;overflow:auto;padding:24px}\n.print-copy{border:1px solid #999;margin:0 auto 24px;max-width:720px;padding:16px 20px;font-family:Georgia,\"SimSun\",serif;color:#111;page-break-after:always}\n.print-copy .lbl{font-size:11px;color:#555;border-left:3px solid #555;padding-left:8px;margin-bottom:6px}\n.print-copy h2{text-align:center;font-size:16px;letter-spacing:.2em}\n.print-copy .m{display:flex;justify-content:space-between;font-size:11px;margin:6px 0}\n.print-copy table{width:100%;border-collapse:collapse;font-size:11px;margin:8px 0}\n.print-copy th,.print-copy td{border:1px solid #999;padding:3px 6px;text-align:center}\n.print-copy .sg{display:flex;justify-content:flex-end;gap:18px;font-size:11px;margin-top:10px}\n.print-copy .pc-head{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:8px}\n.print-copy .pc-head b{font-size:17px;letter-spacing:.14em}\n.print-copy .copy-tag{font-size:11px;border:1px solid #111;padding:1px 8px;letter-spacing:.2em}\n.print-copy .pc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 16px;font-size:12px;margin:8px 0}\n.print-copy .pc-grid .lab{color:#555}\n.print-copy .pc-grid .val{font-weight:600}\n.print-copy .pc-sign{display:flex;justify-content:space-between;font-size:12px;margin-top:16px}\n.dsh-f{font-size:13px;color:var(--fde-color-text-2)}\n\n\n/* ---- 打印：body class 切换模式（比 :has 兼容性更好） ---- */\n/* 三联套打：body.printing-sheet → 只打印 .print-sheet 纸 */\n@media print{\n  body.printing-sheet *{visibility:hidden}\n  body.printing-sheet .print-sheet,\n  body.printing-sheet .print-sheet *{visibility:visible}\n  body.printing-sheet .print-sheet{position:absolute;left:0;top:0;width:100%;height:auto;overflow:visible;z-index:9999}\n  body.printing-sheet .print-copy{page-break-after:always}\n}\n/* 普通列表打印：body.printing-list → 隐藏壳层，只打印内容区 */\n@media print{\n  body.printing-list .side,\n  body.printing-list .topbar,\n  body.printing-list .dsh-filters,\n  body.printing-list .dsh-pg,\n  body.printing-list .no-print,\n  body.printing-list .dsh-dialog,\n  body.printing-list .dsh-mask,\n  body.printing-list .dsh-drawer,\n  body.printing-list .dsh-kpis{display:none!important}\n  body.printing-list{background:#fff}\n  body.printing-list .shell{display:block}\n  body.printing-list .content{padding:0}\n  body.printing-list .dsh-tbl th,\n  body.printing-list .dsh-tbl td{border:1px solid #999}\n  body.printing-list .content h2{font-size:16px}\n}\n\n/* toast */\n.toast{background:var(--fde-color-ink);color:#fff;font-size:13px;padding:10px 16px;border-radius:var(--fde-radius-xs);box-shadow:var(--fde-shadow);max-width:420px}\n\n/* 图标栏（仿 M10 AI 刀具管理）：默认隐藏菜单，LOGO 切换 */\n.rail{width:54px;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0;background:var(--fde-color-surface);border-right:1px solid var(--fde-color-line)}\n.rail-logo{width:30px;height:30px;border-radius:8px;background:var(--fde-color-ink);color:#fff;border:0;cursor:pointer;font-size:11px;font-weight:700;display:grid;place-items:center;letter-spacing:.02em;margin-bottom:6px}\n.rail-item{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--fde-color-text-2);text-decoration:none}\n.rail-item:hover{background:rgba(126,134,142,.12);color:var(--fde-color-text)}\n.rail-item.on{background:var(--fde-color-ink);color:#fff}\n\n/* AI 工作台板 */\n.ai-card{background:var(--fde-color-surface);border:1px solid var(--fde-color-line);border-radius:var(--fde-radius);padding:26px;margin-bottom:16px;text-align:center}\n.ai-greet{font-size:26px;font-weight:700;margin:4px 0 4px}\n.ai-sub{color:var(--fde-color-text-3);font-size:13px;margin:0 0 18px}\n.ai-box{max-width:680px;margin:0 auto;text-align:left;position:relative}\n.ai-input{width:100%;box-sizing:border-box;height:64px;border:1px solid var(--fde-color-line);border-radius:12px;padding:14px;font-size:14px;font-family:inherit;outline:none;background:var(--fde-color-surface);color:var(--fde-color-text)}\n.ai-input:focus{border-color:var(--fde-color-primary)}\n.ai-matches{position:absolute;top:100%;left:0;right:0;margin-top:8px;border:1px solid var(--fde-color-line);border-radius:10px;overflow:hidden;background:var(--fde-color-surface);box-shadow:var(--fde-shadow);z-index:5}\n.ai-match{display:flex;justify-content:space-between;gap:10px;width:100%;padding:9px 12px;border:0;background:none;cursor:pointer;font-size:13.5px;color:var(--fde-color-text);text-align:left}\n.ai-match:hover{background:var(--fde-color-primary-soft)}\n.ai-match small{color:var(--fde-color-text-3)}\n.ai-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}\n.ai-chip{border:1px solid var(--fde-color-line);background:var(--fde-color-surface);border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;color:var(--fde-color-text)}\n.ai-chip:hover{border-color:var(--fde-color-primary);color:var(--fde-color-primary)}\n.ai-overview{border:1px solid var(--fde-color-line);border-radius:var(--fde-radius);background:var(--fde-color-surface);padding:6px 10px}\n\n/* 历史对话下拉（右上角，浮层不挤压布局） */\n.ai-hist{position:absolute;top:calc(100% + 8px);right:0;width:360px;max-height:360px;overflow:auto;background:var(--fde-color-surface);border:1px solid var(--fde-color-line);border-radius:12px;box-shadow:var(--fde-shadow);z-index:8;text-align:left}\n.ai-hist-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--fde-color-line);font-size:12.5px;font-weight:600;color:var(--fde-color-text-2)}\n.ai-hist-clear{border:0;background:none;cursor:pointer;font-size:12px;color:var(--fde-color-primary)}\n.ai-hist-empty{padding:18px 14px;font-size:13px;color:var(--fde-color-text-3);text-align:center}\n.ai-hist-item{display:flex;flex-direction:column;gap:2px;width:100%;padding:10px 14px;border:0;border-bottom:1px solid var(--fde-color-line);background:none;cursor:pointer;text-align:left}\n.ai-hist-item:last-child{border-bottom:0}\n.ai-hist-item:hover{background:var(--fde-color-primary-soft)}\n.ai-hist-q{font-size:13.5px;color:var(--fde-color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.ai-hist-item small{font-size:12px;color:var(--fde-color-text-3)}\n\n/* 历史对话弹窗列表 */\n.ai-hist-list{max-height:340px;overflow:auto;border:1px solid var(--fde-color-line);border-radius:10px}\n\n/* AI 对话任务界面（参考 DSH 会话页） */\n.ai-thread{display:flex;flex-direction:column;gap:14px}\n.ai-u{display:flex;justify-content:flex-end}\n.ai-u .bubble{max-width:70%;background:var(--fde-color-primary-soft);border:1px solid rgba(47,111,237,.25);border-radius:12px;padding:10px 14px;font-size:14px;white-space:pre-wrap}\n.ai-a{display:flex;gap:10px;align-items:flex-start}\n.ai-a .mark{flex:none;width:30px;height:30px;border-radius:8px;background:var(--fde-color-ink);color:#fff;display:grid;place-items:center;font-size:10px;font-weight:700}\n.ai-a .card{flex:1;min-width:0;background:var(--fde-color-surface);border:1px solid var(--fde-color-line);border-radius:12px;padding:12px 14px}\n.ai-stage{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--fde-color-text-2);padding:3px 0}\n.ai-meta{font-size:12px;color:var(--fde-color-text-3);margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}\n.ai-follow{position:sticky;bottom:0;background:var(--fde-color-surface);border:1px solid var(--fde-color-line);border-radius:12px;padding:10px 12px;display:flex;gap:10px;margin-top:14px}\n.ai-sql{background:var(--fde-color-ink);color:#dde6f5;border-radius:8px;padding:10px;font-size:12.5px;overflow:auto;max-height:200px;white-space:pre-wrap;margin:8px 0 0}\n\n/* 弹窗标题栏可拖动 */\n.dsh-dialog .dsh-dh{cursor:move}\n.dsh-dialog .dsh-dh button,\n.dsh-dialog .dsh-dh .x{cursor:pointer}\n"
       document.head.appendChild(st)
     }
   } catch (e) { /* 样式注入失败不影响逻辑 */ }
@@ -1600,7 +1600,6 @@ class ApiError extends Error {
 }
 let token = localStorage.getItem("jxc.token");
 let lang = localStorage.getItem("jxc.lang") || "zh-CN";
-let onExpired = null;
 function setToken(t) {
   token = t;
   if (t) localStorage.setItem("jxc.token", t);
@@ -1609,9 +1608,6 @@ function setToken(t) {
 function setLang(l) {
   lang = l;
   localStorage.setItem("jxc.lang", l);
-}
-function onAuthExpired(fn) {
-  onExpired = fn;
 }
 const baseOf = () => (globalThis.__DSH_API_BASE__ ?? "/api/m10-erp") + "/api/v1";
 async function send(method, path, body, retry = true) {
@@ -1623,7 +1619,6 @@ async function send(method, path, body, retry = true) {
   if (res.status === 401 && retry && !path.startsWith("/auth/") && !path.startsWith("/session/")) {
     const ok = await silentUnlock();
     if (ok) return send(method, path, body, false);
-    onExpired == null ? void 0 : onExpired();
   }
   if (!res.ok) {
     let code = `HTTP_${res.status}`;
@@ -1683,16 +1678,12 @@ const http = {
     URL.revokeObjectURL(url);
   }
 };
-let memoryPasscode = null;
-function rememberPasscode(p) {
-  memoryPasscode = p;
-}
 async function silentUnlock() {
   try {
     const res = await fetch(baseOf() + "/session/unlock", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ passcode: memoryPasscode ?? "" })
+      body: JSON.stringify({ passcode: "" })
     });
     if (!res.ok) return false;
     const data = await res.json();
@@ -1717,7 +1708,7 @@ function asList(x) {
 }
 const zh = {
   nav: { ai: "AI 工作台", workbench: "工作台", batchRule: "批次规则", base: "基础资料", materials: "物料", partners: "往来单位", warehouses: "仓库", accounts: "账户档案", uoms: "计量单位", dicts: "数据字典", handlers: "经手人", opening: "期初建账", biz: "业务", bills: "单据", po: "采购订单", pi: "采购入库", pr: "采购退货", so: "销售出库", sr: "销售退货", transfer: "库存调拨", stocktake: "库存盘点", finance: "财务单据", stock: "库存", reports: "报表", system: "系统", settings: "设置", periods: "期间管理", audit: "审计日志" },
-  common: { query: "查询", refresh: "刷新", create: "新建", edit: "编辑", del: "删除", save: "保存", cancel: "取消", close: "关闭", confirm: "确认", loading: "正在加载…", total: "共", page: "第", of: "页", prev: "上一页", next: "下一页", actions: "操作", export: "导出 Excel", print: "打印", lock: "锁定", settings: "设置", none: "—", status: "状态", all: "全部", enabled: "启用", disabled: "停用" },
+  common: { query: "查询", refresh: "刷新", create: "新建", edit: "编辑", del: "删除", save: "保存", cancel: "取消", close: "关闭", confirm: "确认", loading: "正在加载…", total: "共", page: "第", of: "页", prev: "上一页", next: "下一页", actions: "操作", export: "导出 Excel", print: "打印", settings: "设置", none: "—", status: "状态", all: "全部", enabled: "启用", disabled: "停用" },
   workbench: { title: "工作台", sub: "今日概览与待办", totalBills: "单据总数", pendingApprove: "待审核", pendingExec: "待执行", stocked: "库存品种", recent: "最近单据", moves: "最新库存流水", emptyBills: "还没有单据，先建一张采购入库单", emptyMoves: "暂无流水，执行一张单据后生成", newInbound: "新建采购入库" },
   bill: { title: "业务单据", type: "类型", state: "状态", keyword: "搜索单号", partner: "往来单位", warehouse: "仓库", amount: "金额", lines: "行数", billNoDate: "单号 / 日期", billDate: "单据日期", states: { d0: "草稿", d1: "已提交", d2: "已审核", d3: "已执行", d4: "已关闭", d8: "已冲销", d9: "已作废" }, types: { t1: "采购入库", t2: "销售出库", t3: "库存调拨", t4: "库存盘点", t5: "采购退货", t6: "销售退货", t9: "采购订单" }, newBill: "新建单据", submit: "提交", withdraw: "撤回", approve: "审核", unapprove: "反审核", reject: "驳回", execute: "执行", reverse: "反审核冲回", confirmReverse: "确认冲回", closeDoc: "关闭", reopen: "重开", voidDoc: "作废", confirmVoid: "确认作废", print3: "打印三联", executedAt: "执行时间", source: "源采购订单", handler: "经手人", remark: "备注", reverseBanner: "冲回将生成反向库存流水并还原结存成本，再次点击「确认冲回」执行。", voidBanner: "作废后单据不可恢复，也不能继续流转，再次点击「确认作废」执行。", created: "已创建" },
   finance: { title: "财务单据", tabs: { all: "全部", receipt: "收款", payment: "付款", transfer: "转账", open: "待核销" }, newDoc: "新建财务单据", docType: "收款单", partner: "收款客户", account: "收款账户", total: "合计金额", discount: "优惠金额", actual: "实际金额", alloc: "核销明细", saveApprove: "保存并审核", exec: "执行入账", reversed: "已冲回" },
@@ -1725,13 +1716,12 @@ const zh = {
   master: { handlers: "经手人", handler: "经手人", phone: "电话", note: "备注", name: "名称", code: "编码", spec: "规格", category: "分类", unit: "基本单位", tax: "税率%", safety: "安全库存", max: "最高库存", batch: "批次", categorys: "分类管理", import: "导入", newMat: "新增物料", type: "类型", contacts: "联系人", credit: "信用额度", address: "地址", taxNo: "税号", loc: "库位管理", neg: "允许负库存", sku: "SKU", default: "默认", balance: "余额", opening: "期初余额", current: "当前余额", flows: "流水", family: "单位族", cost: "计入成本", taxRate: "默认税率%", sort: "排序", items: "条目" },
   open: { title: "期初建账", sub: "商品期初 / 往来期初 / 账户期初，试算平衡后确认建账", step1: "① 商品期初", step2: "② 往来期初", step3: "③ 账户期初", step4: "④ 试算与确认", prev: "上一步", next: "下一步", saveDraft: "保存草稿", confirm: "确认建账", warn: "期初确认后不可撤销，系统日期将正式启用为建账日；建账后新增商品期初只能在其他入库单录入。", balanced: "试算平衡", date: "期初日期", batch: "批次号", dateNote: "期初余额的单据日期：区间报表按此日期把期初归入「期初」或「入库」，应收/应付账龄按此日期计账龄；建账后仍可修改，改动即时生效并留痕。" },
   report: { r02: "进销存汇总表", r03: "库存状况表", r04: "库龄分析表", r05: "收发存月报表", r06: "采购分析表", r07: "销售分析表", r08: "应收应付账龄表", r09: "毛利分析表", r10: "库存周转表", r11: "经营看板", r12: "批次进销存汇总表", r13: "批次库存状况表", r14: "批次收发存月报表", period: "期间", asOf: "截止日", month: "上报月份", warehouse: "仓库", category: "分类", keyword: "关键字", partner: "往来单位", live: "实时", caliber: "统计口径", cutoff: "数据截止", noData: "当前范围暂无数据" },
-  sys: { settings: "设置", language: "界面语言", tz: "显示时区", tzStore: "时间戳存储", tzNow: "该时区现在", tzNote: "时间戳一律 UTC 存储，界面按显示时区呈现；新建单据默认业务日期、当前期间与报表默认区间按显示时区判定，单据/财务表内时间随之切换", security: "安全", passcode: "本机口令", passcodeSet: "已设置 · 用于锁屏解锁", passcodeNone: "未设置", change: "修改口令", autoLock: "自动锁屏", min: "分钟", off: "关闭", data: "数据", dbfile: "数据文件", backup: "立即备份", backups: "备份列表", lastBackup: "最近备份", periods: "期间管理", periodClosedNote: "结账后禁止审核 / 执行 / 冲回（PERIOD_CLOSED）", closed: "已结账", open: "未结账", current: "当前期间", closePeriod: "结账", reopenPeriod: "反结账", audit: "审计日志", readonly: "全量留痕 · 只读 · 操作人=本机用户", operator: "操作人", action: "操作", target: "对象", detail: "说明", time: "时间", passcodeMin: "口令至少 6 位", tzInvalid: "未知时区 ID" },
-  lock: { title: "锁屏", unlock: "解锁 Unlock", placeholder: "输入本机口令", wrong: "口令错误", data: "JXC 进销存 · 单机工作台 · 数据保存在本机" },
+  sys: { settings: "设置", language: "界面语言", tz: "显示时区", tzStore: "时间戳存储", tzNow: "该时区现在", tzNote: "时间戳一律 UTC 存储，界面按显示时区呈现；新建单据默认业务日期、当前期间与报表默认区间按显示时区判定，单据/财务表内时间随之切换", data: "数据", dbfile: "数据文件", backup: "立即备份", backups: "备份列表", lastBackup: "最近备份", periods: "期间管理", periodClosedNote: "结账后禁止审核 / 执行 / 冲回（PERIOD_CLOSED）", closed: "已结账", open: "未结账", current: "当前期间", closePeriod: "结账", reopenPeriod: "反结账", audit: "审计日志", readonly: "全量留痕 · 只读 · 操作人=本机用户", operator: "操作人", action: "操作", target: "对象", detail: "说明", time: "时间", tzInvalid: "未知时区 ID" },
   err: { STOCK_INSUFFICIENT: "Stock balance is insufficient — outbound is not allowed", PERIOD_CLOSED: "The accounting period of this bill is closed", CREDIT_EXCEEDED: "Credit limit exceeded", COST_LOCKED: "A later outbound has already transferred the cost", DOWNSTREAM_SETTLED: "Downstream documents have been settled", STATE_CONFLICT: "The state transition is not allowed", VALIDATION_FAILED: "Validation failed", AUTH_FAILED: "Invalid passcode", ENTITY_IN_USE: "Record is referenced by other data", NOT_FOUND: "Record not found", PERM_DENIED: "Permission denied", NOT_SUPPORTED: "Operation is not supported", CONCURRENCY_CONFLICT: "The record was changed — refresh and try again" }
 };
 const en = {
   nav: { ai: "AI Workbench", workbench: "Dashboard", batchRule: "Batch Rule", base: "Base Data", materials: "Materials", partners: "Partners", warehouses: "Warehouses", accounts: "Accounts", uoms: "Units", dicts: "Dictionaries", handlers: "Handlers", opening: "Opening Balances", biz: "Business", bills: "Bills", po: "Purchase Orders", pi: "Purchase Inbound", pr: "Purchase Returns", so: "Sales Outbound", sr: "Sales Returns", transfer: "Transfers", stocktake: "Stock Takes", finance: "Finance Bills", stock: "Stock", reports: "Reports", system: "System", settings: "Settings", periods: "Periods", audit: "Audit Log" },
-  common: { query: "Query", refresh: "Refresh", create: "New", edit: "Edit", del: "Delete", save: "Save", cancel: "Cancel", close: "Close", confirm: "Confirm", loading: "Loading…", total: "Total", page: "Page", of: "of", prev: "Prev", next: "Next", actions: "Actions", export: "Export Excel", print: "Print", lock: "Lock", settings: "Settings", none: "—", status: "Status", all: "All", enabled: "Active", disabled: "Inactive" },
+  common: { query: "Query", refresh: "Refresh", create: "New", edit: "Edit", del: "Delete", save: "Save", cancel: "Cancel", close: "Close", confirm: "Confirm", loading: "Loading…", total: "Total", page: "Page", of: "of", prev: "Prev", next: "Next", actions: "Actions", export: "Export Excel", print: "Print", settings: "Settings", none: "—", status: "Status", all: "All", enabled: "Active", disabled: "Inactive" },
   workbench: { title: "Dashboard", sub: "Today at a glance", totalBills: "Total Bills", pendingApprove: "Pending Approval", pendingExec: "Pending Execution", stocked: "Stocked Items", recent: "Recent Bills", moves: "Latest Stock Moves", emptyBills: "No bills yet — start with a purchase inbound", emptyMoves: "No moves yet — execute a bill to generate", newInbound: "New Purchase Inbound" },
   bill: { title: "Bills", type: "Type", state: "Status", keyword: "Search bill no.", partner: "Partner", warehouse: "Warehouse", amount: "Amount", lines: "Lines", billNoDate: "Bill No. / Date", billDate: "Bill Date", states: { d0: "Draft", d1: "Submitted", d2: "Approved", d3: "Executed", d4: "Closed", d8: "Reversed", d9: "Voided" }, types: { t1: "Purchase Inbound", t2: "Sales Outbound", t3: "Transfer", t4: "Stock Take", t5: "Purchase Return", t6: "Sales Return", t9: "Purchase Order" }, newBill: "New Bill", submit: "Submit", withdraw: "Withdraw", approve: "Approve", unapprove: "Un-approve", reject: "Reject", execute: "Execute", reverse: "Reverse", confirmReverse: "Confirm Reverse", closeDoc: "Close", reopen: "Reopen", voidDoc: "Void", confirmVoid: "Confirm Void", print3: "Print (3 copies)", executedAt: "Executed At", source: "Source PO", handler: "Handler", remark: "Remark", reverseBanner: 'Reversal will generate reverse stock moves and restore cost — click "Confirm Reverse" again to execute.', voidBanner: 'Voided bills cannot be recovered — click "Confirm Void" again to execute.', created: "Created" },
   finance: { title: "Finance Bills", tabs: { all: "All", receipt: "Receipt", payment: "Payment", transfer: "Transfer", open: "Open" }, newDoc: "New Finance Bill", docType: "Receipt", partner: "Customer", account: "Account", total: "Total", discount: "Discount", actual: "Actual", alloc: "Write-off Detail", saveApprove: "Save & Approve", exec: "Execute", reversed: "Reversed" },
@@ -1739,8 +1729,7 @@ const en = {
   master: { handlers: "Handlers", handler: "Handler", phone: "Phone", note: "Note", name: "Name", code: "Code", spec: "Spec", category: "Category", unit: "Base Unit", tax: "Tax %", safety: "Safety Stock", max: "Max Stock", batch: "Batch", categorys: "Categories", import: "Import", newMat: "New Material", type: "Type", contacts: "Contacts", credit: "Credit Limit", address: "Address", taxNo: "Tax No.", loc: "Locations", neg: "Allow Negative", sku: "SKU", default: "Default", balance: "Balance", opening: "Opening", current: "Current", flows: "Flows", family: "Family", cost: "Cost-relevant", taxRate: "Default Tax %", sort: "Order", items: "items" },
   open: { title: "Opening Balances", sub: "Stock / Partner / Account opening, confirm after trial balance", step1: "① Stock Opening", step2: "② Partner Opening", step3: "③ Account Opening", step4: "④ Trial & Confirm", prev: "Prev", next: "Next", saveDraft: "Save Draft", confirm: "Confirm Opening", warn: "Opening cannot be revoked after confirmation; the date becomes the system opening date.", balanced: "Trial balanced", date: "Opening date", batch: "Batch No.", dateNote: 'The document date of opening balances: interval reports assign openings to "Opening" or "Inbound" by this date, and AR/AP aging uses it; editable after confirmation, effective immediately and audited.' },
   report: { r02: "Inventory Summary", r03: "Stock Status", r04: "Stock Aging", r05: "Monthly In/Out Balance", r06: "Purchase Analysis", r07: "Sales Analysis", r08: "AR/AP Aging", r09: "Gross Margin", r10: "Inventory Turnover", r11: "Dashboard", r12: "Batch Summary", r13: "Batch Stock Status", r14: "Batch Monthly In/Out", period: "Period", asOf: "As of", month: "Month", warehouse: "Warehouse", category: "Category", keyword: "Keyword", partner: "Partner", live: "Live", caliber: "Caliber", cutoff: "Data as of", noData: "No data in current range" },
-  sys: { settings: "Settings", language: "Interface language", tz: "Display time zone", tzStore: "Timestamp storage", tzNow: "Now in zone", tzNote: "Timestamps are stored in UTC and rendered in the display time zone; the default bill date, current period and report ranges follow the same zone", security: "Security", passcode: "Local passcode", passcodeSet: "Set — used to unlock", passcodeNone: "Not set", change: "Change passcode", autoLock: "Auto-lock", min: "min", off: "Off", data: "Data", dbfile: "Data file", backup: "Back up now", backups: "Backups", lastBackup: "Last backup", periods: "Periods", periodClosedNote: "Closed periods block approve / execute / reverse (PERIOD_CLOSED)", closed: "Closed", open: "Open", current: "Current", closePeriod: "Close", reopenPeriod: "Reopen", audit: "Audit Log", readonly: "Full trail · read-only · operator = Local User", operator: "Operator", action: "Action", target: "Target", detail: "Detail", time: "Time", passcodeMin: "Passcode must be at least 6 characters", tzInvalid: "Unknown time zone id" },
-  lock: { title: "Locked", unlock: "Unlock", placeholder: "Enter local passcode", wrong: "Wrong passcode", data: "JXC · Single-machine workspace · Data stays on this machine" },
+  sys: { settings: "Settings", language: "Interface language", tz: "Display time zone", tzStore: "Timestamp storage", tzNow: "Now in zone", tzNote: "Timestamps are stored in UTC and rendered in the display time zone; the default bill date, current period and report ranges follow the same zone", data: "Data", dbfile: "Data file", backup: "Back up now", backups: "Backups", lastBackup: "Last backup", periods: "Periods", periodClosedNote: "Closed periods block approve / execute / reverse (PERIOD_CLOSED)", closed: "Closed", open: "Open", current: "Current", closePeriod: "Close", reopenPeriod: "Reopen", audit: "Audit Log", readonly: "Full trail · read-only · operator = Local User", operator: "Operator", action: "Action", target: "Target", detail: "Detail", time: "Time", tzInvalid: "Unknown time zone id" },
   err: { STOCK_INSUFFICIENT: "Stock balance is insufficient — outbound is not allowed", PERIOD_CLOSED: "The accounting period of this bill is closed", CREDIT_EXCEEDED: "Credit limit exceeded", COST_LOCKED: "A later outbound has already transferred the cost", DOWNSTREAM_SETTLED: "Downstream documents have been settled", STATE_CONFLICT: "The state transition is not allowed", VALIDATION_FAILED: "Validation failed", AUTH_FAILED: "Invalid passcode", ENTITY_IN_USE: "Record is referenced by other data", NOT_FOUND: "Record not found", PERM_DENIED: "Permission denied", NOT_SUPPORTED: "Operation is not supported", CONCURRENCY_CONFLICT: "The record was changed — refresh and try again" }
 };
 const packs = { "zh-CN": zh, "en-US": en };
@@ -1852,8 +1841,7 @@ function todayISO(at = /* @__PURE__ */ new Date()) {
 function currentPeriod(at = /* @__PURE__ */ new Date()) {
   return todayISO(at).slice(0, 7).replace("-", "");
 }
-const Ctx = React.createContext({ status: "boot", settings: { language: "zh-CN", displayTimeZone: "", autoLockMinutes: 15, onboarded: true }, unlock: async () => false, lock: () => {
-}, saveSettings: async () => {
+const Ctx = React.createContext({ status: "boot", settings: { language: "zh-CN", displayTimeZone: "", onboarded: true }, saveSettings: async () => {
 } });
 function applyDisplay(s) {
   setDisplayTimeZone(s.ianaTimeZone || s.displayTimeZone || null);
@@ -1865,27 +1853,21 @@ async function loadSettings() {
     return {
       language: s.language,
       displayTimeZone: s.displayTimeZone,
-      autoLockMinutes: s.autoLockMinutes,
       onboarded: s.onboarded ?? true,
       ianaTimeZone: s.ianaTimeZone,
       utcOffset: s.utcOffset,
       localTime: s.localTime
     };
   } catch {
-    return { language: localStorage.getItem("jxc.lang") || "zh-CN", displayTimeZone: "", autoLockMinutes: 15, onboarded: true };
+    return { language: localStorage.getItem("jxc.lang") || "zh-CN", displayTimeZone: "", onboarded: true };
   }
 }
 function SessionProvider({ children }) {
   const [status, setStatus] = React.useState("boot");
-  const [settings, setSettings] = React.useState({ language: "zh-CN", displayTimeZone: "", autoLockMinutes: 15, onboarded: true });
+  const [settings, setSettings] = React.useState({ language: "zh-CN", displayTimeZone: "", onboarded: true });
   React.useEffect(() => {
-    onAuthExpired(() => setStatus("locked"));
     void (async () => {
-      const ok = await silentUnlock();
-      if (!ok) {
-        setStatus("locked");
-        return;
-      }
+      await silentUnlock();
       const s = await loadSettings();
       setSettings(s);
       applyDisplay(s);
@@ -1896,24 +1878,10 @@ function SessionProvider({ children }) {
   const value = React.useMemo(() => ({
     status,
     settings,
-    unlock: async (passcode) => {
-      const res = await fetch((globalThis.__DSH_API_BASE__ ?? "") + "/api/v1/session/unlock", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ passcode }) });
-      if (!res.ok) return false;
-      const data = await res.json();
-      setToken(data.token);
-      const s = await loadSettings();
-      setSettings(s);
-      applyDisplay(s);
-      setLang(s.language);
-      setStatus("ready");
-      return true;
-    },
-    lock: () => setStatus("locked"),
     saveSettings: async (patch) => {
       await http.putVoid("/system/settings", {
         language: patch.language ?? settings.language,
         displayTimeZone: patch.displayTimeZone ?? settings.displayTimeZone,
-        autoLockMinutes: patch.autoLockMinutes ?? settings.autoLockMinutes,
         onboarded: patch.onboarded ?? settings.onboarded
       });
       const s = await loadSettings();
@@ -1929,63 +1897,11 @@ function SessionProvider({ children }) {
 function useSession() {
   return React.useContext(Ctx);
 }
-function LockScreen() {
-  const { unlock, settings } = useSession();
-  const { t, lang: lang2 } = useI18n();
-  const [passcode, setPasscode] = React.useState("");
-  const [error, setError] = React.useState("");
-  const [busy, setBusy] = React.useState(false);
-  const [now, setNow] = React.useState(/* @__PURE__ */ new Date());
-  React.useEffect(() => {
-    const timer = window.setInterval(() => setNow(/* @__PURE__ */ new Date()), 15e3);
-    return () => window.clearInterval(timer);
-  }, []);
-  const tz = useDisplayTimeZone();
-  const fmt = new Intl.DateTimeFormat(lang2 === "zh-CN" ? "zh-CN" : "en-US", { timeZone: tz, hourCycle: "h23", hour: "2-digit", minute: "2-digit" });
-  const clock = fmt.format(now);
-  const date = new Intl.DateTimeFormat(lang2 === "zh-CN" ? "zh-CN" : "en-US", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
-  async function submit() {
-    setBusy(true);
-    setError("");
-    const ok = await unlock(passcode);
-    setBusy(false);
-    if (ok) rememberPasscode(passcode || null);
-    else setError(t.lock.wrong);
-  }
-  return /* @__PURE__ */ jsxRuntime.jsx("div", { className: "lock", children: /* @__PURE__ */ jsxRuntime.jsxs("div", { children: [
-    /* @__PURE__ */ jsxRuntime.jsx("div", { className: "clock num", children: clock }),
-    /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "tz", children: [
-      date,
-      " · ",
-      settings.displayTimeZone || tz,
-      "（",
-      lang2 === "zh-CN" ? "显示时区" : "display tz",
-      "）"
-    ] }),
-    /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "row", children: [
-      /* @__PURE__ */ jsxRuntime.jsx(
-        "input",
-        {
-          type: "password",
-          value: passcode,
-          placeholder: t.lock.placeholder,
-          onChange: (e) => setPasscode(e.target.value),
-          onKeyDown: (e) => {
-            if (e.key === "Enter") void submit();
-          }
-        }
-      ),
-      /* @__PURE__ */ jsxRuntime.jsx("button", { className: "dsh-btn pri", disabled: busy, onClick: () => void submit(), children: t.lock.unlock })
-    ] }),
-    /* @__PURE__ */ jsxRuntime.jsx("div", { className: "err", children: error }),
-    /* @__PURE__ */ jsxRuntime.jsx("div", { style: { fontSize: 12, color: "#6b7280", marginTop: 14 }, children: t.lock.data })
-  ] }) });
-}
 function DshButton({ variant = "ghost", disabled, onClick, children, title }) {
   const cls = variant === "primary" ? "pri" : variant === "danger" ? "dg" : variant === "text" ? "tx" : "";
   return /* @__PURE__ */ jsxRuntime.jsx("button", { className: `dsh-btn ${cls}`, disabled, title, onClick, children });
 }
-function DshInput({ value, onChange, placeholder, type = "text", width, onEnter, disabled }) {
+function DshInput({ value, onChange, placeholder, type = "text", width, onEnter, onBlur, disabled }) {
   return /* @__PURE__ */ jsxRuntime.jsx(
     "input",
     {
@@ -1998,7 +1914,8 @@ function DshInput({ value, onChange, placeholder, type = "text", width, onEnter,
       onChange: (e) => onChange(e.target.value),
       onKeyDown: (e) => {
         if (e.key === "Enter") onEnter == null ? void 0 : onEnter();
-      }
+      },
+      onBlur
     }
   );
 }
@@ -4237,10 +4154,6 @@ function SettingsView() {
   const lang2 = useLang();
   const setLang2 = useSetLang();
   const [timezones, setTimezones] = React.useState([]);
-  const [passOpen, setPassOpen] = React.useState(false);
-  const [currentPasscode, setCurrentPasscode] = React.useState("");
-  const [newPasscode, setNewPasscode] = React.useState("");
-  const [passError, setPassError] = React.useState("");
   const [note, setNote] = React.useState("");
   React.useEffect(() => {
     void http.get("/system/timezones").then(setTimezones).catch(() => {
@@ -4261,23 +4174,7 @@ function SettingsView() {
       setBusyBk(false);
     }
   }
-  async function changePasscode() {
-    setPassError("");
-    if (newPasscode && newPasscode.length < 6) {
-      setPassError(t.sys.passcodeMin);
-      return;
-    }
-    try {
-      await http.postVoid("/session/passcode", { currentPasscode: currentPasscode || null, newPasscode: newPasscode || null });
-      setPassOpen(false);
-      setCurrentPasscode("");
-      setNewPasscode("");
-      setNote(lang2 === "zh-CN" ? "口令已更新" : "Passcode updated");
-    } catch (e) {
-      setPassError(e instanceof ApiError ? e.message : "失败");
-    }
-  }
-  return /* @__PURE__ */ jsxRuntime.jsxs(DshPage, { title: t.sys.settings, sub: `${t.sys.language} · ${t.sys.tz} · ${t.sys.security} · ${t.sys.data}`, children: [
+  return /* @__PURE__ */ jsxRuntime.jsxs(DshPage, { title: t.sys.settings, sub: `${t.sys.language} · ${t.sys.tz} · ${t.sys.data}`, children: [
     note ? /* @__PURE__ */ jsxRuntime.jsx(DshBanner, { tone: "b", children: note }) : null,
     /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "dsh-card", style: { marginBottom: 12 }, children: [
       /* @__PURE__ */ jsxRuntime.jsx("div", { className: "dsh-card-h", children: /* @__PURE__ */ jsxRuntime.jsx("h3", { children: t.sys.language }) }),
@@ -4329,16 +4226,6 @@ function SettingsView() {
       ] })
     ] }),
     /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "dsh-card", style: { marginBottom: 12 }, children: [
-      /* @__PURE__ */ jsxRuntime.jsx("div", { className: "dsh-card-h", children: /* @__PURE__ */ jsxRuntime.jsx("h3", { children: t.sys.security }) }),
-      /* @__PURE__ */ jsxRuntime.jsx("div", { className: "dsh-card-b", children: /* @__PURE__ */ jsxRuntime.jsxs("div", { style: { display: "flex", alignItems: "center", gap: 12 }, children: [
-        /* @__PURE__ */ jsxRuntime.jsx("span", { style: { width: 180, color: "var(--fde-color-text-2)" }, children: t.sys.passcode }),
-        /* @__PURE__ */ jsxRuntime.jsx(DshButton, { onClick: () => {
-          setPassOpen(true);
-          setPassError("");
-        }, children: t.sys.change })
-      ] }) })
-    ] }),
-    /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "dsh-card", style: { marginBottom: 12 }, children: [
       /* @__PURE__ */ jsxRuntime.jsxs("div", { className: "dsh-card-h", children: [
         /* @__PURE__ */ jsxRuntime.jsx("h3", { children: t.sys.data }),
         /* @__PURE__ */ jsxRuntime.jsx("div", { className: "x", children: /* @__PURE__ */ jsxRuntime.jsx(DshButton, { variant: "primary", disabled: busyBk, onClick: () => void doBackup(), children: t.sys.backup }) })
@@ -4373,25 +4260,7 @@ function SettingsView() {
           ] })
         ] })
       ] })
-    ] }),
-    /* @__PURE__ */ jsxRuntime.jsxs(
-      DshDialog,
-      {
-        open: passOpen,
-        title: t.sys.change,
-        subtitle: t.sys.passcode,
-        onClose: () => setPassOpen(false),
-        footer: /* @__PURE__ */ jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [
-          /* @__PURE__ */ jsxRuntime.jsx(DshButton, { onClick: () => setPassOpen(false), children: t.common.cancel }),
-          /* @__PURE__ */ jsxRuntime.jsx(DshButton, { variant: "primary", onClick: () => void changePasscode(), children: t.common.confirm })
-        ] }),
-        children: [
-          passError ? /* @__PURE__ */ jsxRuntime.jsx(DshBanner, { tone: "r", children: passError }) : null,
-          /* @__PURE__ */ jsxRuntime.jsx(DshField, { label: t.sys.passcode, children: /* @__PURE__ */ jsxRuntime.jsx(DshInput, { type: "password", value: currentPasscode, onChange: setCurrentPasscode, placeholder: "current" }) }),
-          /* @__PURE__ */ jsxRuntime.jsx(DshField, { label: `${t.sys.passcode}（new，空=清除）`, children: /* @__PURE__ */ jsxRuntime.jsx(DshInput, { type: "password", value: newPasscode, onChange: setNewPasscode, placeholder: "≥6" }) })
-        ]
-      }
-    )
+    ] })
   ] });
 }
 function PeriodsView() {
@@ -5397,9 +5266,7 @@ function OpeningWizard() {
         setError(e instanceof ApiError ? e.message : "加载失败");
       }
       try {
-        const a = await http.get("/accounts?active=true");
-        setAccounts(asList(a).map((x) => ({ id: x.id, name: x.name, code: x.code, openingBalance: String(x.openingBalance ?? "0") })));
-        setAccLoadErr(false);
+        await reloadAccounts();
       } catch {
         setAccLoadErr(true);
       }
@@ -5409,6 +5276,59 @@ function OpeningWizard() {
     setError("");
     setNote("");
   }, [stocks, partnersOpen]);
+  const origOpening = React.useRef({});
+  async function reloadAccounts() {
+    const a = await http.get("/accounts?active=true");
+    const rows = asList(a).map((x) => ({ id: x.id, code: String(x.code ?? ""), name: String(x.name ?? ""), category: Number(x.category ?? 1), openingBalance: String(x.openingBalance ?? "0"), isDefault: !!x.isDefault, rowVersion: x.rowVersion ?? null }));
+    setAccounts(rows);
+    origOpening.current = Object.fromEntries(rows.map((r) => [r.id, r.openingBalance]));
+    setAccLoadErr(false);
+  }
+  function onOpeningChange(id, v) {
+    setAccounts((l) => l.map((x) => x.id === id ? { ...x, openingBalance: v } : x));
+  }
+  async function saveOpeningBalance(a) {
+    if (Number(a.openingBalance || 0) === Number(origOpening.current[a.id] ?? "")) return;
+    setError("");
+    setNote("");
+    try {
+      await http.put(`/accounts/${a.id}`, { code: a.code, name: a.name, category: a.category, openingBalance: Number(a.openingBalance || 0), isDefault: a.isDefault, rowVersion: a.rowVersion });
+      await reloadAccounts();
+      setNote(zh2 ? `账户「${a.name}」期初余额已更新` : `Opening balance of ${a.name} updated`);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "保存失败");
+      await reloadAccounts().catch(() => {
+      });
+    }
+  }
+  async function removeAccount(a) {
+    setError("");
+    setNote("");
+    try {
+      await http.del(`/accounts/${a.id}`);
+      await reloadAccounts();
+      setNote(zh2 ? `账户「${a.name}」已删除` : `Account ${a.name} removed`);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "删除失败");
+    }
+  }
+  const [accAddOpen, setAccAddOpen] = React.useState(false);
+  const [accForm, setAccForm] = React.useState({ code: "", name: "", category: "1", openingBalance: "0" });
+  async function createAccount() {
+    setBusy(true);
+    setError("");
+    try {
+      await http.post("/accounts", { code: accForm.code, name: accForm.name, category: Number(accForm.category || 1), openingBalance: Number(accForm.openingBalance || 0) });
+      setAccAddOpen(false);
+      setAccForm({ code: "", name: "", category: "1", openingBalance: "0" });
+      await reloadAccounts();
+      setNote(zh2 ? "账户已新增" : "Account created");
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "新增失败");
+    } finally {
+      setBusy(false);
+    }
+  }
   const stockTotal = stocks.reduce((s, x) => s + Number(x.amount || 0), 0);
   const partnerNet = partnersOpen.reduce((s, x) => s + Number(x.receivable || 0) - Number(x.payable || 0), 0);
   const accountTotal = accounts.reduce((s, x) => s + Number(x.openingBalance || 0), 0);
@@ -5585,15 +5505,28 @@ function OpeningWizard() {
         /* @__PURE__ */ jsxRuntime.jsx("td", { children: confirmed ? null : /* @__PURE__ */ jsxRuntime.jsx("span", { className: "dsh-btn tx red", onClick: () => setPartnersOpen((s) => s.filter((_, j) => j !== i)), children: "✕" }) })
       ] }, i)) })
     ] }) }) : null,
-    step === 3 || confirmed ? /* @__PURE__ */ jsxRuntime.jsx(DshSectionCard, { title: t.open.step3, children: /* @__PURE__ */ jsxRuntime.jsxs("table", { className: "dsh-tbl", children: [
+    step === 3 || confirmed ? /* @__PURE__ */ jsxRuntime.jsx(DshSectionCard, { title: t.open.step3, extra: confirmed ? null : /* @__PURE__ */ jsxRuntime.jsxs(DshButton, { variant: "text", onClick: () => {
+      setAccForm({ code: "", name: "", category: "1", openingBalance: "0" });
+      setAccAddOpen(true);
+    }, children: [
+      "+ ",
+      zh2 ? "新增账户" : "Add account"
+    ] }), children: /* @__PURE__ */ jsxRuntime.jsxs("table", { className: "dsh-tbl", children: [
       /* @__PURE__ */ jsxRuntime.jsx("thead", { children: /* @__PURE__ */ jsxRuntime.jsxs("tr", { children: [
+        /* @__PURE__ */ jsxRuntime.jsx("th", { children: zh2 ? "编码" : "Code" }),
         /* @__PURE__ */ jsxRuntime.jsx("th", { children: zh2 ? "账户" : "Account" }),
-        /* @__PURE__ */ jsxRuntime.jsx("th", { className: "num", children: zh2 ? "期初余额" : "Opening" })
+        /* @__PURE__ */ jsxRuntime.jsx("th", { className: "num", children: zh2 ? "期初余额" : "Opening" }),
+        /* @__PURE__ */ jsxRuntime.jsx("th", {})
       ] }) }),
-      /* @__PURE__ */ jsxRuntime.jsx("tbody", { children: accounts.map((a) => /* @__PURE__ */ jsxRuntime.jsxs("tr", { children: [
-        /* @__PURE__ */ jsxRuntime.jsx("td", { children: a.name }),
-        /* @__PURE__ */ jsxRuntime.jsx("td", { className: "num", children: a.openingBalance })
-      ] }, a.id)) })
+      /* @__PURE__ */ jsxRuntime.jsxs("tbody", { children: [
+        accounts.map((a) => /* @__PURE__ */ jsxRuntime.jsxs("tr", { children: [
+          /* @__PURE__ */ jsxRuntime.jsx("td", { className: "mono", children: a.code }),
+          /* @__PURE__ */ jsxRuntime.jsx("td", { children: a.name }),
+          /* @__PURE__ */ jsxRuntime.jsx("td", { children: confirmed ? /* @__PURE__ */ jsxRuntime.jsx("span", { className: "num", children: a.openingBalance }) : /* @__PURE__ */ jsxRuntime.jsx(DshInput, { value: a.openingBalance, onChange: (v) => onOpeningChange(a.id, v), onBlur: () => void saveOpeningBalance(a) }) }),
+          /* @__PURE__ */ jsxRuntime.jsx("td", { children: confirmed ? null : /* @__PURE__ */ jsxRuntime.jsx("span", { className: "dsh-btn tx red", onClick: () => void removeAccount(a), children: "✕" }) })
+        ] }, a.id)),
+        accounts.length === 0 ? /* @__PURE__ */ jsxRuntime.jsx("tr", { children: /* @__PURE__ */ jsxRuntime.jsx("td", { colSpan: 4, style: { color: "var(--fde-color-text-3)" }, children: zh2 ? "暂无账户，点击右上角「新增账户」" : 'No accounts — use "Add account"' }) }) : null
+      ] })
     ] }) }) : null,
     step === 4 || confirmed ? /* @__PURE__ */ jsxRuntime.jsxs(DshSectionCard, { title: t.open.step4, children: [
       /* @__PURE__ */ jsxRuntime.jsxs(DshBanner, { tone: balanced ? "b" : "w", children: [
@@ -5644,6 +5577,31 @@ function OpeningWizard() {
           /* @__PURE__ */ jsxRuntime.jsx(DshButton, { variant: "danger", disabled: busy, onClick: () => void doConfirm(), children: t.open.confirm })
         ] }),
         children: /* @__PURE__ */ jsxRuntime.jsx(DshBanner, { tone: "w", children: t.open.warn })
+      }
+    ),
+    /* @__PURE__ */ jsxRuntime.jsxs(
+      DshDialog,
+      {
+        open: accAddOpen,
+        title: zh2 ? "新增账户" : "Add account",
+        onClose: () => setAccAddOpen(false),
+        footer: /* @__PURE__ */ jsxRuntime.jsxs(jsxRuntime.Fragment, { children: [
+          /* @__PURE__ */ jsxRuntime.jsx(DshButton, { onClick: () => setAccAddOpen(false), children: t.common.cancel }),
+          /* @__PURE__ */ jsxRuntime.jsx(DshButton, { variant: "primary", disabled: busy || !accForm.name.trim(), onClick: () => void createAccount(), children: t.common.confirm })
+        ] }),
+        children: [
+          /* @__PURE__ */ jsxRuntime.jsx(DshField, { label: zh2 ? "编码（留空自动生成）" : "Code (auto if blank)", children: /* @__PURE__ */ jsxRuntime.jsx(DshInput, { value: accForm.code, onChange: (v) => setAccForm((f) => ({ ...f, code: v })) }) }),
+          /* @__PURE__ */ jsxRuntime.jsx(DshField, { label: zh2 ? "账户名称" : "Account name", children: /* @__PURE__ */ jsxRuntime.jsx(DshInput, { value: accForm.name, onChange: (v) => setAccForm((f) => ({ ...f, name: v })) }) }),
+          /* @__PURE__ */ jsxRuntime.jsx(DshField, { label: zh2 ? "类别" : "Category", children: /* @__PURE__ */ jsxRuntime.jsx(
+            DshSelect,
+            {
+              value: accForm.category,
+              onChange: (v) => setAccForm((f) => ({ ...f, category: v })),
+              options: [{ value: "1", label: zh2 ? "银行" : "Bank" }, { value: "2", label: zh2 ? "现金" : "Cash" }, { value: "3", label: zh2 ? "第三方支付" : "3rd party" }]
+            }
+          ) }),
+          /* @__PURE__ */ jsxRuntime.jsx(DshField, { label: zh2 ? "期初余额" : "Opening balance", children: /* @__PURE__ */ jsxRuntime.jsx(DshInput, { type: "number", value: accForm.openingBalance, onChange: (v) => setAccForm((f) => ({ ...f, openingBalance: v })) }) })
+        ]
       }
     )
   ] });
@@ -6337,7 +6295,7 @@ function AiRailIcon() {
 }
 const MENU_OPEN_KEY = "jxc.menu.open";
 function Shell({ children }) {
-  const { lock, saveSettings, settings } = useSession();
+  const { saveSettings, settings } = useSession();
   const { lang: lang2, setLang: setLang2, t } = useI18n();
   const location = useLocation();
   const items = navItems(t);
@@ -6464,10 +6422,6 @@ function Shell({ children }) {
             /* @__PURE__ */ jsxRuntime.jsx("b", { children: "中" }),
             " | EN"
           ] }) }),
-          /* @__PURE__ */ jsxRuntime.jsx("button", { className: "dsh-btn sm", onClick: () => {
-            void saveSettings({});
-            lock();
-          }, children: t.common.lock }),
           /* @__PURE__ */ jsxRuntime.jsx(Link, { to: "/system/settings", children: /* @__PURE__ */ jsxRuntime.jsx("button", { className: "dsh-btn sm", children: t.common.settings }) })
         ] })
       ] }),
@@ -6515,7 +6469,6 @@ function App() {
   const { status } = useSession();
   useDisplayTimeZone();
   if (status === "boot") return null;
-  if (status === "locked") return /* @__PURE__ */ jsxRuntime.jsx(LockScreen, {});
   const Router2 = globalThis.__DSH_PLUGIN__ ? HashRouter : BrowserRouter;
   return /* @__PURE__ */ jsxRuntime.jsx(Router2, { children: /* @__PURE__ */ jsxRuntime.jsx(Shell, { children: /* @__PURE__ */ jsxRuntime.jsx(Boundary, { children: /* @__PURE__ */ jsxRuntime.jsx(AppRoutes, {}) }) }) });
 }

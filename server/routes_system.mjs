@@ -2,8 +2,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import {
-  fail, localized, nowIso, todayInTz, currentPeriodInTz, localTimeInTz, utcOffsetLabel,
-  hashPass, verifyPass, writeAudit, traceId
+  fail, nowIso, todayInTz, currentPeriodInTz, localTimeInTz, utcOffsetLabel,
+  verifyPass, writeAudit, traceId
 } from './util.mjs'
 import { listTimezones, isValidZone, systemZone, offsetOf, toIana } from './timezones.mjs'
 import { createSession, dropSession, resolveToken, permissionSet, requirePerm, hasPerm, rolesOf, getUser } from './perm.mjs'
@@ -48,27 +48,6 @@ export function registerSystemRoutes(on, db, engine) {
     db.prepare('UPDATE UserAccount SET LastLoginAt=? WHERE Id=?').run(nowIso(), user.Id)
     const role = db.prepare('SELECT r.Code FROM UserRole ur JOIN Role r ON r.Id=ur.RoleId WHERE ur.UserId=? ORDER BY r.Id LIMIT 1').get(user.Id)
     return { status: 200, json: { token: createSession(db, user.Id), userName: user.UserName, displayName: user.DisplayName, role: role?.Code ?? null } }
-  })
-
-  on('POST', '/session/lock', 'f03.view', () => ({ status: 200, json: {} }))
-
-  on('POST', '/session/passcode', 'f03.view', ({ body, user, lang }) => {
-    const current = String(body?.currentPasscode ?? '')
-    const next = body?.newPasscode === null || body?.newPasscode === undefined ? null : String(body.newPasscode)
-    const stored = getSetting(db, 'security.passcodeHash')
-    if ((stored || '') !== '' && !verifyPass(current, stored)) {
-      throw fail(401, 'AUTH_FAILED', '口令错误', 'Invalid passcode')
-    }
-    if (next !== null && next.length > 0 && next.length < 6) {
-      throw fail(422, 'VALIDATION_FAILED', '口令至少 6 位', 'Passcode must be at least 6 characters')
-    }
-    if (next === null || next.length === 0) {
-      db.prepare('DELETE FROM Setting WHERE Key=?').run('security.passcodeHash')
-    } else {
-      setSetting(db, 'security.passcodeHash', hashPass(next))
-    }
-    writeAudit(db, user.Id, 'security.passcode', '本机口令', next ? '更新锁屏口令' : '清除锁屏口令')
-    return { status: 200, json: { message: lang.startsWith('en') ? 'Passcode updated' : '口令已更新' } }
   })
 
   // ---- 设置 ----

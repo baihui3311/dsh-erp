@@ -7,6 +7,8 @@ import {
 } from '../dsh'
 import { printSheet, printList } from '../print'
 
+type AccountRow = { id: number; code: string; name: string; category: number; openingBalance: string; isDefault: boolean; rowVersion: number | null }
+
 export function OpeningWizard() {
   const { t, lang } = useI18n()
   const zh = lang === 'zh-CN'
@@ -14,7 +16,7 @@ export function OpeningWizard() {
   const [materials, setMaterials] = useState<{ id: number; name: string; code: string }[]>([])
   const [warehouses, setWarehouses] = useState<{ id: number; name: string }[]>([])
   const [partners, setPartners] = useState<{ id: number; name: string }[]>([])
-  const [accounts, setAccounts] = useState<{ id: number; name: string; category: number; openingBalance: string }[]>([])
+  const [accounts, setAccounts] = useState<AccountRow[]>([])
   const [stocks, setStocks] = useState<{ materialId: number; warehouseId: number; qty: string; amount: string; batchNo: string; date: string }[]>([])
   const [partnersOpen, setPartnersOpen] = useState<{ partnerId: number; receivable: string; payable: string; date: string }[]>([])
   const [confirmed, setConfirmed] = useState(false)
@@ -42,16 +44,62 @@ export function OpeningWizard() {
         setOpenDate(od.openingDate ?? '')
       } catch (e) { setError(e instanceof ApiError ? (e as Error).message : '加载失败') }
       // 账户期初单独加载：与后端试算同口径（仅启用账户）。无 fin.view 权限时不拖垮整页，降级提示
-      try {
-        const a = await http.get<{ items: { id: number; name: string; code: string; openingBalance: string }[] }>('/accounts?active=true')
-        setAccounts(asList(a).map(x => ({ id: x.id, name: x.name, code: x.code, openingBalance: String(x.openingBalance ?? '0') })))
-        setAccLoadErr(false)
-      } catch { setAccLoadErr(true) }
+      try { await reloadAccounts() } catch { setAccLoadErr(true) }
     })()
   }, [])
 
   // 行数据变动后，旧的报错/保存提示即告过时（典型：确认 422 后修正数据，红条残留不去）
   useEffect(() => { setError(''); setNote('') }, [stocks, partnersOpen])
+
+  const origOpening = React.useRef<Record<number, string>>({})
+
+  async function reloadAccounts() {
+    const a = await http.get<{ items: { id: number; code: string; name: string; category: number; openingBalance: number; isDefault: boolean; rowVersion: number }[] }>('/accounts?active=true')
+    const rows = asList(a).map(x => ({ id: x.id, code: String(x.code ?? ''), name: String(x.name ?? ''), category: Number(x.category ?? 1), openingBalance: String(x.openingBalance ?? '0'), isDefault: !!x.isDefault, rowVersion: x.rowVersion ?? null }))
+    setAccounts(rows)
+    origOpening.current = Object.fromEntries(rows.map(r => [r.id, r.openingBalance]))
+    setAccLoadErr(false)
+  }
+
+  function onOpeningChange(id: number, v: string) {
+    setAccounts(l => l.map(x => x.id === id ? { ...x, openingBalance: v } : x))
+  }
+
+  async function saveOpeningBalance(a: AccountRow) {
+    if (Number(a.openingBalance || 0) === Number(origOpening.current[a.id] ?? '')) return
+    setError(''); setNote('')
+    try {
+      await http.put(`/accounts/${a.id}`, { code: a.code, name: a.name, category: a.category, openingBalance: Number(a.openingBalance || 0), isDefault: a.isDefault, rowVersion: a.rowVersion })
+      await reloadAccounts()
+      setNote(zh ? `账户「${a.name}」期初余额已更新` : `Opening balance of ${a.name} updated`)
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : '保存失败')
+      await reloadAccounts().catch(() => {})
+    }
+  }
+
+  async function removeAccount(a: AccountRow) {
+    setError(''); setNote('')
+    try {
+      await http.del(`/accounts/${a.id}`)
+      await reloadAccounts()
+      setNote(zh ? `账户「${a.name}」已删除` : `Account ${a.name} removed`)
+    } catch (e) { setError(e instanceof ApiError ? e.message : '删除失败') }
+  }
+
+  const [accAddOpen, setAccAddOpen] = useState(false)
+  const [accForm, setAccForm] = useState({ code: '', name: '', category: '1', openingBalance: '0' })
+
+  async function createAccount() {
+    setBusy(true); setError('')
+    try {
+      await http.post('/accounts', { code: accForm.code, name: accForm.name, category: Number(accForm.category || 1), openingBalance: Number(accForm.openingBalance || 0) })
+      setAccAddOpen(false)
+      setAccForm({ code: '', name: '', category: '1', openingBalance: '0' })
+      await reloadAccounts()
+      setNote(zh ? '账户已新增' : 'Account created')
+    } catch (e) { setError(e instanceof ApiError ? e.message : '新增失败') } finally { setBusy(false) }
+  }
 
   const stockTotal = stocks.reduce((s, x) => s + Number(x.amount || 0), 0)
   const partnerNet = partnersOpen.reduce((s, x) => s + Number(x.receivable || 0) - Number(x.payable || 0), 0)
@@ -191,10 +239,22 @@ export function OpeningWizard() {
       ) : null}
 
       {step === 3 || confirmed ? (
-        <DshSectionCard title={t.open.step3}>
+        <DshSectionCard title={t.open.step3} extra={confirmed ? null : <DshButton variant="text" onClick={() => { setAccForm({ code: '', name: '', category: '1', openingBalance: '0' }); setAccAddOpen(true) }}>+ {zh ? '新增账户' : 'Add account'}</DshButton>}>
           <table className="dsh-tbl">
-            <thead><tr><th>{zh ? '账户' : 'Account'}</th><th className="num">{zh ? '期初余额' : 'Opening'}</th></tr></thead>
-            <tbody>{accounts.map(a => <tr key={a.id}><td>{a.name}</td><td className="num">{a.openingBalance}</td></tr>)}</tbody>
+            <thead><tr><th>{zh ? '编码' : 'Code'}</th><th>{zh ? '账户' : 'Account'}</th><th className="num">{zh ? '期初余额' : 'Opening'}</th><th /></tr></thead>
+            <tbody>
+              {accounts.map(a => (
+                <tr key={a.id}>
+                  <td className="mono">{a.code}</td>
+                  <td>{a.name}</td>
+                  <td>{confirmed
+                    ? <span className="num">{a.openingBalance}</span>
+                    : <DshInput value={a.openingBalance} onChange={v => onOpeningChange(a.id, v)} onBlur={() => void saveOpeningBalance(a)} />}</td>
+                  <td>{confirmed ? null : <span className="dsh-btn tx red" onClick={() => void removeAccount(a)}>✕</span>}</td>
+                </tr>
+              ))}
+              {accounts.length === 0 ? <tr><td colSpan={4} style={{ color: 'var(--fde-color-text-3)' }}>{zh ? '暂无账户，点击右上角「新增账户」' : 'No accounts — use "Add account"'}</td></tr> : null}
+            </tbody>
           </table>
         </DshSectionCard>
       ) : null}
@@ -233,6 +293,18 @@ export function OpeningWizard() {
         footer={<><DshButton onClick={() => setConfirmOpen(false)}>{t.common.cancel}</DshButton>
           <DshButton variant="danger" disabled={busy} onClick={() => void doConfirm()}>{t.open.confirm}</DshButton></>}>
         <DshBanner tone="w">{t.open.warn}</DshBanner>
+      </DshDialog>
+
+      <DshDialog open={accAddOpen} title={zh ? '新增账户' : 'Add account'} onClose={() => setAccAddOpen(false)}
+        footer={<><DshButton onClick={() => setAccAddOpen(false)}>{t.common.cancel}</DshButton>
+          <DshButton variant="primary" disabled={busy || !accForm.name.trim()} onClick={() => void createAccount()}>{t.common.confirm}</DshButton></>}>
+        <DshField label={zh ? '编码（留空自动生成）' : 'Code (auto if blank)'}><DshInput value={accForm.code} onChange={v => setAccForm(f => ({ ...f, code: v }))} /></DshField>
+        <DshField label={zh ? '账户名称' : 'Account name'}><DshInput value={accForm.name} onChange={v => setAccForm(f => ({ ...f, name: v }))} /></DshField>
+        <DshField label={zh ? '类别' : 'Category'}>
+          <DshSelect value={accForm.category} onChange={v => setAccForm(f => ({ ...f, category: v }))}
+            options={[{ value: '1', label: zh ? '银行' : 'Bank' }, { value: '2', label: zh ? '现金' : 'Cash' }, { value: '3', label: zh ? '第三方支付' : '3rd party' }]} />
+        </DshField>
+        <DshField label={zh ? '期初余额' : 'Opening balance'}><DshInput type="number" value={accForm.openingBalance} onChange={v => setAccForm(f => ({ ...f, openingBalance: v }))} /></DshField>
       </DshDialog>
     </DshPage>
   )
