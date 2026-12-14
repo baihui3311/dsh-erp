@@ -18,6 +18,7 @@ export function OpeningWizard() {
   const [stocks, setStocks] = useState<{ materialId: number; warehouseId: number; qty: string; amount: string; batchNo: string; date: string }[]>([])
   const [partnersOpen, setPartnersOpen] = useState<{ partnerId: number; receivable: string; payable: string; date: string }[]>([])
   const [confirmed, setConfirmed] = useState(false)
+  const [accLoadErr, setAccLoadErr] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
@@ -40,8 +41,17 @@ export function OpeningWizard() {
         setConfirmed(!!od.confirmedAt)
         setOpenDate(od.openingDate ?? '')
       } catch (e) { setError(e instanceof ApiError ? (e as Error).message : '加载失败') }
+      // 账户期初单独加载：与后端试算同口径（仅启用账户）。无 fin.view 权限时不拖垮整页，降级提示
+      try {
+        const a = await http.get<{ items: { id: number; name: string; code: string; openingBalance: string }[] }>('/accounts?active=true')
+        setAccounts(asList(a).map(x => ({ id: x.id, name: x.name, code: x.code, openingBalance: String(x.openingBalance ?? '0') })))
+        setAccLoadErr(false)
+      } catch { setAccLoadErr(true) }
     })()
   }, [])
+
+  // 行数据变动后，旧的报错/保存提示即告过时（典型：确认 422 后修正数据，红条残留不去）
+  useEffect(() => { setError(''); setNote('') }, [stocks, partnersOpen])
 
   const stockTotal = stocks.reduce((s, x) => s + Number(x.amount || 0), 0)
   const partnerNet = partnersOpen.reduce((s, x) => s + Number(x.receivable || 0) - Number(x.payable || 0), 0)
@@ -203,6 +213,9 @@ export function OpeningWizard() {
             </DshField>
           </div>
           <div style={{ fontSize: 12, color: 'var(--fde-color-text-3)', marginTop: 6 }}>{t.open.dateNote}</div>
+          {accLoadErr ? <div style={{ fontSize: 12, color: 'var(--fde-color-warning, #d46b08)', marginTop: 6 }}>
+            {zh ? '账户期初读取失败（可能无查看权限），账户合计暂按 0 计；确认建账以服务端试算为准' : 'Failed to load account openings; counted as 0. Server-side trial is authoritative.'}
+          </div> : null}
         </DshSectionCard>
       ) : null}
 

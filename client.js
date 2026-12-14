@@ -1,4 +1,4 @@
-/*! dsh-plugin-m10-erp client v0.1.13 - React from host require */
+/*! dsh-plugin-m10-erp client v0.1.14 - React from host require */
 (function () {
   try {
     if (true) {
@@ -5372,6 +5372,7 @@ function OpeningWizard() {
   const [stocks, setStocks] = React.useState([]);
   const [partnersOpen, setPartnersOpen] = React.useState([]);
   const [confirmed, setConfirmed] = React.useState(false);
+  const [accLoadErr, setAccLoadErr] = React.useState(false);
   const [error, setError] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [confirmOpen, setConfirmOpen] = React.useState(false);
@@ -5395,8 +5396,19 @@ function OpeningWizard() {
       } catch (e) {
         setError(e instanceof ApiError ? e.message : "加载失败");
       }
+      try {
+        const a = await http.get("/accounts?active=true");
+        setAccounts(asList(a).map((x) => ({ id: x.id, name: x.name, code: x.code, openingBalance: String(x.openingBalance ?? "0") })));
+        setAccLoadErr(false);
+      } catch {
+        setAccLoadErr(true);
+      }
     })();
   }, []);
+  React.useEffect(() => {
+    setError("");
+    setNote("");
+  }, [stocks, partnersOpen]);
   const stockTotal = stocks.reduce((s, x) => s + Number(x.amount || 0), 0);
   const partnerNet = partnersOpen.reduce((s, x) => s + Number(x.receivable || 0) - Number(x.payable || 0), 0);
   const accountTotal = accounts.reduce((s, x) => s + Number(x.openingBalance || 0), 0);
@@ -5609,7 +5621,8 @@ function OpeningWizard() {
         /* @__PURE__ */ jsxRuntime.jsx(DshField, { label: zh2 ? "账户" : "Accounts", children: /* @__PURE__ */ jsxRuntime.jsx("span", { className: "num", children: accountTotal.toFixed(2) }) }),
         /* @__PURE__ */ jsxRuntime.jsx(DshField, { label: t.open.date, children: /* @__PURE__ */ jsxRuntime.jsx(DshInput, { type: "date", value: openDate, onChange: (v) => void changeDate(v) }) })
       ] }),
-      /* @__PURE__ */ jsxRuntime.jsx("div", { style: { fontSize: 12, color: "var(--fde-color-text-3)", marginTop: 6 }, children: t.open.dateNote })
+      /* @__PURE__ */ jsxRuntime.jsx("div", { style: { fontSize: 12, color: "var(--fde-color-text-3)", marginTop: 6 }, children: t.open.dateNote }),
+      accLoadErr ? /* @__PURE__ */ jsxRuntime.jsx("div", { style: { fontSize: 12, color: "var(--fde-color-warning, #d46b08)", marginTop: 6 }, children: zh2 ? "账户期初读取失败（可能无查看权限），账户合计暂按 0 计；确认建账以服务端试算为准" : "Failed to load account openings; counted as 0. Server-side trial is authoritative." }) : null
     ] }) : null,
     /* @__PURE__ */ jsxRuntime.jsxs("div", { style: { display: "flex", gap: 8, marginTop: 12 }, children: [
       /* @__PURE__ */ jsxRuntime.jsx(DshButton, { disabled: step === 1, onClick: () => setStep((s) => Math.max(1, s - 1)), children: t.open.prev }),
