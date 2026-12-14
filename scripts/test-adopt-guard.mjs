@@ -96,7 +96,10 @@ junk.exec(`CREATE TABLE IF NOT EXISTS Setting (Key TEXT PRIMARY KEY, Value TEXT,
 ;CREATE TABLE IF NOT EXISTS OpeningStock (Id INTEGER PRIMARY KEY)
 ;CREATE TABLE IF NOT EXISTS OpeningPartner (Id INTEGER PRIMARY KEY)
 ;CREATE TABLE IF NOT EXISTS FinanceBill (Id INTEGER PRIMARY KEY)
-;CREATE TABLE IF NOT EXISTS SettlementAccount (Id INTEGER PRIMARY KEY, OpeningBalance REAL)`)
+;CREATE TABLE IF NOT EXISTS SettlementAccount (Id INTEGER PRIMARY KEY, Code TEXT, Name TEXT, Category INTEGER, OpeningBalance REAL)`)
+// 种子账户与真实首启库一致（seed.mjs 自 v0.1.6 写死这三条非零余额）
+junk.exec(`INSERT INTO SettlementAccount(Id,Code,Name,Category,OpeningBalance) VALUES
+  (1,'AC01','基本户',1,200000),(2,'AC02','备用金',2,50000),(3,'AC03','第三方支付',3,30000)`)
 junk.close()
 let engE = createEngine({ dataDir: path.join(E, '.dsh-erp', 'data') })
 let markerE = engE.db.prepare('SELECT Value FROM Setting WHERE Key=?').get('adopt.marker')?.Value
@@ -123,5 +126,44 @@ engF.close()
 check('F.带业务数据的无标记库不收编 marker=' + markerF, markerF === undefined)
 check('F.业务行保留', billKept === 123.45)
 rmSync(F, { recursive: true, force: true })
+
+// ===== G. 贴真实形态回归：createEngine 真实首启建库（含种子账户）→ 删版本标记 → 旧库就位 → 必须救援 =====
+const G = mkdtempSync(path.join(tmpdir(), 'adopt-g-'))
+process.env.USERPROFILE = G
+let engG1 = createEngine({ dataDir: path.join(G, '.dsh-erp', 'data') })
+engG1.close()
+const gDb = new DatabaseSync(path.join(G, '.dsh-erp', 'data', 'erp.db'))
+gDb.prepare('DELETE FROM Setting WHERE Key=?').run('db.schemaVersion')
+gDb.close()
+makeLegacy(G, '.m10-erp', 'OLD-G')
+let engG2 = createEngine({ dataDir: path.join(G, '.dsh-erp', 'data') })
+let markerG = engG2.db.prepare('SELECT Value FROM Setting WHERE Key=?').get('adopt.marker')?.Value
+const accG = engG2.db.prepare('SELECT COUNT(*) n FROM SettlementAccount').get().n
+const lastG = engG2.db.prepare(`SELECT Value FROM Setting WHERE Key='adopt.lastResult'`).get()?.Value
+engG2.close()
+const backupG = readdirSync(path.join(G, '.dsh-erp', 'data')).some(f => f.startsWith('erp.db.orphan-'))
+check('G.真实首启空库救援 marker=' + markerG, markerG === 'OLD-G')
+check('G.救援后种子补齐(旧库为空壳) n=' + accG, accG === 3)
+check('G.空库留有备份', backupG)
+check('G.救援留痕 adopt.lastResult', !!lastG && lastG.includes('rescued'))
+rmSync(G, { recursive: true, force: true })
+
+// ===== H. 真实形态 + 用户改过种子账户余额 → 不收编 =====
+const H = mkdtempSync(path.join(tmpdir(), 'adopt-h-'))
+process.env.USERPROFILE = H
+let engH1 = createEngine({ dataDir: path.join(H, '.dsh-erp', 'data') })
+engH1.db.prepare('UPDATE SettlementAccount SET OpeningBalance=300000 WHERE Code=?').run('AC01')
+engH1.close()
+const hDb = new DatabaseSync(path.join(H, '.dsh-erp', 'data', 'erp.db'))
+hDb.prepare('DELETE FROM Setting WHERE Key=?').run('db.schemaVersion')
+hDb.close()
+makeLegacy(H, '.m10-erp', 'OLD-H')
+let engH2 = createEngine({ dataDir: path.join(H, '.dsh-erp', 'data') })
+let markerH = engH2.db.prepare('SELECT Value FROM Setting WHERE Key=?').get('adopt.marker')?.Value
+const hBal = engH2.db.prepare('SELECT OpeningBalance b FROM SettlementAccount WHERE Code=?').get('AC01')?.b
+engH2.close()
+check('H.改过期初余额不收编 marker=' + markerH, markerH === undefined)
+check('H.用户余额保留', hBal === 300000)
+rmSync(H, { recursive: true, force: true })
 
 console.log(fails === 0 ? 'ADOPT_GUARD_ALL_PASS' : 'ADOPT_GUARD_FAILURES=' + fails)
