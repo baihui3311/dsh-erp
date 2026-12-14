@@ -2,8 +2,8 @@
 import { mkdtempSync, rmSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { createEngine } from '../_publish/dsh-erp/server/app.mjs'
-import { openDatabase, closeDatabase, runMigrations, CURRENT_SCHEMA_VERSION } from '../_publish/dsh-erp/server/db.mjs'
+import { createEngine } from '../server/app.mjs'
+import { openDatabase, closeDatabase, runMigrations, CURRENT_SCHEMA_VERSION } from '../server/db.mjs'
 
 let fails = 0
 const check = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' ' + n + (x !== undefined ? ' :: ' + JSON.stringify(x) : '')); if (!ok) fails++ }
